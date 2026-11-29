@@ -28,7 +28,7 @@ web/                                網站(部署時整個資料夾就是網站�
     indices/margin.js               指數：大盤漲跌分析 › 大跌反彈和融資的關係(研究報告，上半部公開、完整報告要登入；資料集 index_research 的 margin.json)
     etf/lib.js                      ETF 共用(window.LTETF)：格式化、報酬統計、滾動期間比較、配息課稅試算、載入常存 ETF 資料(etf_compare)
     etf/pack.js                     ETF：ETF大禮包(目錄頁：ETF介紹、怎麼存ETF、即將發行ETF 三個子主題，網址 etf/pack/<子主題>；舊網址 etf/intro、etf/save、etf/upcoming 轉過來，更早的 etf/pack/<研究> 轉到 ETF研究)
-    etf/intro.js                    ETF：ETF大禮包 › ETF介紹
+    etf/intro.js                    ETF：ETF大禮包 › ETF介紹(是什麼、種類、被動與主動的差別、追蹤指數、內扣費用組成、配息與總報酬、配息來源 54C 等、收益平準金、折溢價)
     etf/save.js                     ETF：ETF大禮包 › 怎麼存ETF(常存 ETF 比較、配息課稅試算、0050 vs 勞退基金)
     etf/research.js                 ETF：ETF研究(目錄頁：投資方式、主動式 ETF 分組的研究卡片；A 系列 ETF 跟單用資料集 etf_research，績效統計共用 tw-strategy.js 的 LTTW)
     etf/etf.js                      ETF：ETF大禮包 › 即將發行ETF

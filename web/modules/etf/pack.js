@@ -2,7 +2,7 @@
    子主題的畫面函式放在 LTETF.pages；舊網址 etf/intro、etf/save、etf/upcoming 轉到這裡，etf/pack/<研究>(更早的 ETF大禮包)轉到 ETF研究 */
 (() => {
   const ITEMS = [
-    { key: 'intro', name: 'ETF介紹', desc: '是什麼、種類、成本、配息、折溢價' },
+    { key: 'intro', name: 'ETF介紹', desc: '是什麼、種類、被動與主動、成本、配息來源、平準金、折溢價' },
     { key: 'save', name: '怎麼存ETF', desc: '常存 ETF 比較、配息怎麼繳稅、0050 vs 勞退基金' },
     { key: 'upcoming', name: '即將發行ETF', desc: '募集中與送件申請中的新 ETF' },
   ];
