@@ -59,6 +59,8 @@ export const BRIEFS = {
     : f === 'margin.json' ? withHero(pick(j, ['asof', 'key', 'last']), j) : null,
   // 近期話題(other/topics.js)：國安基金第 10 次護盤的精簡版只有決議後累計淨買前 10 大的圖
   topics: (f, j) => f === 'nsf10.json' ? withHero(pick(j, ['asof', 'top']), j) : null,
+  // 近期話題中不每天更新的報告：台股暴跌誰在賣的精簡版只有三週各買賣方的推估實際買賣超
+  topics_static: (f, j) => f === 'whosold.json' ? withHero(pick(j, ['asof', 'weeks', 'who']), j) : null,
   // A 系列 ETF 跟單(etf/research.js)：精簡版只有「加碼｜全部｜跟單出場」
   etf_research: (f, j) => {
     if (f !== 'etf_follow.json') return null;
