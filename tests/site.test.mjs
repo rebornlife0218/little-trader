@@ -85,6 +85,10 @@ test('精簡版的先講結論：只取報告開頭的 > 引言', async () => {
   const b = BRIEFS.tw_gap('gap.json', { asof: 'x', start: 'y', n: 1, bins: [], all: { n: [1], ov: [2], intra: [3] }, nl: { n: [1], ov: [2], intra: [3] }, fill: {}, vol: {}, report: '> **先講結論**：丙\n\n## 一、研究目的\n機密' });
   assert.equal(b.hero, '> **先講結論**：丙');
   assert.ok(!('report' in b) && !('fill' in b) && !('intra' in b.all), '精簡版不能有完整報告的欄位');
+  const ms = BRIEFS.tw_msci('msci.json', { asof: 'x', start: 'y', wins: ['a'], n: { 納入: 1 }, stat: { 納入: { avg: [1], med: [2], win: [0.5], t: [3] } }, vol: {}, pathA: {}, pathE: {}, volE: {}, period: {}, report: '> **先講結論**：辛\n\n## 一、研究目的\n機密' });
+  assert.equal(ms.hero, '> **先講結論**：辛');
+  assert.deepEqual(Object.keys(ms).sort(), ['asof', 'hero', 'n', 'start', 'stat', 'wins'], 'MSCI 指數調整：精簡版只有 8 個期間的平均超額');
+  assert.deepEqual(Object.keys(ms.stat.納入).sort(), ['avg', 'win']);
   const dp = BRIEFS.tw_dip('dip.json', { asof: 'x', d: [], b0050: [1], signals: [], current: 'y', live_asof: 'z', dec: {}, top: {}, ctl: {}, report: '> **先講結論**：庚\n\n## 一、研究目的\n機密',
     strats: [{ key: 'fim_60', name: 'a', h: 60, nav: [1], ts: {}, sig: [], trades: [['2330', '台積電']], upcoming: [['2330', '台積電']], live: [['2330', '台積電']] }, { key: 'fi_20', nav: [1] }] });
   assert.equal(dp.hero, '> **先講結論**：庚');

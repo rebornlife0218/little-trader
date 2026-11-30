@@ -1,5 +1,6 @@
 /* 股票 · 台股 · 其他研究：依主題(營收、跳空、因子、事件、機器學習)分類的研究(資料集 tw_research，pipeline/tw_research/update.py；
-   跳空與隔夜報酬用資料集 tw_gap，pipeline/tw_gap/update.py；大跌後抄底選股用資料集 tw_dip，pipeline/tw_dip/update.py)
+   跳空與隔夜報酬用資料集 tw_gap，pipeline/tw_gap/update.py；大跌後抄底選股用資料集 tw_dip，pipeline/tw_dip/update.py；
+   MSCI 指數調整用資料集 tw_msci，pipeline/tw_msci/update.py)
    目錄頁(LT.catalog)：依主題分組的研究卡片，點進去是單一研究；同一系列的研究標同一個顏色。
    淨值與交易統計已在 pipeline 用本機資料庫算好(整數股、交易成本與資金規則同台股策略，根目錄 CLAUDE.md)，網頁端只計算績效統計、畫圖與顯示報告(Markdown)。
    績效統計與圖表共用 tw-strategy.js 的 LTTW。新增研究：pipeline 加一個 <key>.json，這裡的 CATS 加一筆(run = 畫面函式)
@@ -9,7 +10,7 @@
   const W = () => window.LTTW;
   const DATASET = 'tw_research';
   // 系列：同一系列的研究用同一個顏色標記
-  const SERIES = { rev: { name: '營收系列', color: 'var(--amber)' }, disp: { name: '處置股', color: '#B07CF0' }, gap: { name: '跳空', color: '#5fd0c5' }, dip: { name: '大跌抄底', color: '#F06FB0' } };
+  const SERIES = { rev: { name: '營收系列', color: 'var(--amber)' }, disp: { name: '處置股', color: '#B07CF0' }, gap: { name: '跳空', color: '#5fd0c5' }, dip: { name: '大跌抄底', color: '#F06FB0' }, msci: { name: 'MSCI', color: '#6ea8fe' } };
   const CATS = [
     { key: 'revenue', name: '營收', desc: '月營收公告前後的股價行為與選股', studies: [
       { key: 'rev_pre', name: '營收公告前布局', series: 'rev', desc: '月底先買進預期營收會好的股票，營收公告後隔天開盤賣出', summary: '營收可以事先預測，但不限市值時輸給 0050；只在市值第二小的一群裡選股，才和 0050 相當', run: (...a) => revPre(...a) },
@@ -23,6 +24,7 @@
     { key: 'factor', name: '因子', desc: '橫斷面因子選股', studies: [] },
     { key: 'event', name: '事件', desc: '特定事件前後的股價表現', studies: [
       { key: 'dip', name: '大跌後抄底選股', series: 'dip', desc: '指數跌深、融資大減的訊號出現時，依跌幅、營收成長、投信持股、融資使用率四個因子挑股', summary: '大跌訊號後挑跌深、營收成長、投信抱著、融資用得滿的股票，每次大跌幾乎都贏 0050；但訊號很少、資金大多閒置', run: (...a) => dip(...a) },
+      { key: 'msci', name: 'MSCI 指數調整', series: 'msci', desc: 'MSCI 怎麼調整成分股，被納入、剔除的台股在宣布前後、生效前後怎麼走', summary: '納入股宣布後到生效日偏強、生效後回落，剔除股影響不大；這個效果近幾年變小', run: (...a) => msci(...a) },
     ] },
     { key: 'ml', name: '機器學習', desc: '用模型預測報酬', studies: [] },
   ];
@@ -718,6 +720,61 @@
     });
     $('#twrS').onchange = () => { k = $('#twrS').value; draw(); };
     draw();
+  }
+  /* ---------- MSCI 指數調整(資料集 tw_msci 的 msci.json)：納入、剔除 MSCI 台灣指數的股票，宣布前後、生效前後 8 個期間的超額(個股 − 0050)；不是回測，沒有淨值 ---------- */
+  async function msci(el, ctx, S) {
+    const [B, full] = await load(el, ctx, 'msci', 'tw_msci');
+    if (!B) return;
+    const ACT = ['納入', '剔除'], AC = { 納入: 'var(--up)', 剔除: 'var(--down)' };
+    const pc = v => Number.isFinite(v) ? W().pct(v, 1) : '—', ratio = v => Number.isFinite(v) ? v.toFixed(1) + ' 倍' : '—';
+    const pctY = v => +(v * 100).toFixed(1) + '%';
+    // 8 個期間的長條：ss = [{ name, y, color, win }](win = 贏 0050 的比例，滑鼠提示用)
+    const winBars = (div, ss, o = {}) => {
+      LTChart.bars(div, { x: B.wins, xAll: true, xFmt: v => v, height: o.height || 250, label: o.label, title: o.title, refY: [{ y: 0 }], yFmt: pctY,
+        tipFmt: (s, v, i) => { const t = ss.find(z => z.name === s.name); return `${s.name}：${pc(v)}${t.win ? `(贏 0050 ${(t.win[i] * 100).toFixed(0)}%)` : ''}`; },
+        series: ss.map(s => ({ name: s.name, color: s.color, y: s.y })) });
+      if (o.legend !== false) div.insertAdjacentHTML('afterend', LTChart.legend(ss));
+    };
+    const avgSS = ACT.map(a => ({ name: `${a}(${B.n[a]} 筆)`, y: B.stat[a].avg, color: AC[a], win: B.stat[a].win }));
+    el.innerHTML = `
+      ${LT.brief({ hero: heroOf(B, full), chart: 'twrBrief', items: [
+        ['怎麼比較', '把 MSCI 台灣指數歷次調整被納入、被剔除的股票，宣布前後與生效前後幾天的漲跌，和同一段期間的 0050 比較。'],
+        ['調整時程', 'MSCI 每年 2、5、8、11 月公布調整名單，約兩週後的月底收盤生效，追蹤指數的被動基金在生效日收盤一次買賣。'],
+        ['資料', '上市櫃普通股，含已下市櫃，用還原股價；宣布了但沒有實施的不算。'],
+        ['期間', `${B.start.replace('-', '/')} 起的每一次調整。`]] })}
+      ${full ? reportPanel(S, B.report) : LT.reportLock()}`;
+    const $ = s => el.querySelector(s);
+    winBars($('#twrBrief'), avgSS, { label: '平均超額(個股 − 0050)', legend: false });
+    $('#twrBriefLegend').innerHTML = LTChart.legend(avgSS);
+    $('#twrBriefLegend').insertAdjacentHTML('afterend', '<p class="note">每一組長條是一個期間，高度是被納入、被剔除的股票在這段期間平均比 0050 多漲多少(還原價、未扣成本)。宣布後 1～10 日從宣布日收盤起算，生效後 1～10 日從生效日收盤起算。</p>');
+    if (!full) return;   // 訪客：只有上半部
+    const pathFig = (div, P, title, xLabel) => LTChart.line(div, { x: P.x, xType: 'num', xFmt: v => String(v), height: 250, title, xLabel,
+      yFmt: pctY, tipFmt: (s, v) => `${s.name}：${pc(v)}`, refY: [{ y: 0 }], refX: [{ x: 0 }],
+      series: ACT.map(a => ({ name: a, color: AC[a], width: 2, y: P[a] })) });
+    const medSS = a => [{ name: '平均', y: B.stat[a].avg, color: AC[a], win: B.stat[a].win }, { name: '中位數', y: B.stat[a].med, color: CEW, win: B.stat[a].win }];
+    drawFigs(el, {
+      '重點.png': div => {
+        div.innerHTML = '<div></div><div style="margin-top:14px;"></div>';
+        pathFig(div.children[0], B.pathA, '以宣布日對齊，從宣布前 1 日開始累積', '距離宣布日(交易日)');
+        pathFig(div.children[1], B.pathE, '以生效日對齊，從生效前 1 日開始累積', '距離生效日(交易日)');
+        div.insertAdjacentHTML('afterend', LTChart.legend(ACT.map(a => ({ name: a, color: AC[a] }))));
+      },
+      '納入.png': div => winBars(div, medSS('納入'), { label: '納入：比 0050 多漲' }),
+      '剔除.png': div => winBars(div, medSS('剔除'), { label: '剔除：比 0050 多漲' }),
+      '成交量.png': div => {
+        const V = B.volE, ss = ACT.map(a => ({ name: a, color: AC[a], width: 2, y: V[a].map(v => Math.log10(v)) }));
+        LTChart.line(div, { x: V.x, xType: 'num', xFmt: v => String(v), height: 250, xLabel: '距離生效日(交易日)', label: '成交量 ÷ 前一天 20 日均量(中位數)',
+          yFmt: v => +(10 ** v).toFixed(1) + ' 倍', tipFmt: (s, v) => `${s.name}：${ratio(10 ** v)}`, yTicks: () => [0.5, 1, 2, 5, 10, 20].map(Math.log10),
+          refY: [{ y: 0 }], refX: [{ x: 0 }], series: ss });
+        div.insertAdjacentHTML('afterend', LTChart.legend(ss));
+      },
+      '分期間.png': div => {   // 納入、剔除各一張，小標寫在圖的上方(長條很高時不會壓到)
+        const PC = [CEW, SERIES.msci.color];
+        div.innerHTML = ACT.map(a => `<p class="note" style="margin:${a === '納入' ? 0 : 14}px 0 4px;font-weight:600;">${a}：平均超額(${B.period.pers.map(p => `${p} ${B.period['n_' + a][p]} 筆`).join('、')})</p><div></div>`).join('');
+        div.querySelectorAll(':scope > div').forEach((box, j) => winBars(box, B.period.pers.map((p, k) => ({ name: p, y: B.period[ACT[j]][p], color: PC[k] })), { label: `${ACT[j]}：比 0050 多漲`, legend: false }));
+        div.insertAdjacentHTML('afterend', LTChart.legend(B.period.pers.map((p, k) => ({ name: p, color: PC[k] }))));
+      },
+    });
   }
   window.LTTWR = { disp, dispKbar };
 })();
