@@ -47,10 +47,13 @@ def read(name, idx=None):
 
 
 def per_signal(B, T):
-    """每次大跌：[訊號日, 實際買進檔數, 勝率, 每筆平均, 最好, 最差, 0050(同樣進出場、扣成本、含股息)]"""
+    """每次大跌：[訊號日, 實際買進檔數, 勝率, 每筆平均, 最好, 最差, 0050(同樣進出場、扣成本、含股息)]；
+    最新一次訊號(current)買進後還在持有、沒有 0050 比較，不列(持有中的交易放在近期明細)"""
     t = pd.DataFrame(T['trades'], columns=['s', 'n', 'sig', 'in', 'out', 'rank', 'r', 'why', 'k', 'score'])
     rows = []
     for sig, g in t.groupby('sig'):
+        if sig not in B['bench']:
+            continue
         r = g['r'].dropna()
         rows.append([sig, len(r), rnd((r > 0).mean()), rnd(r.mean()), rnd(r.max()), rnd(r.min()), B['bench'][sig][str(T['h'])]])
     return rows
