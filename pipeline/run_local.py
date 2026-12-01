@@ -3,12 +3,17 @@
   等 cm 同步(工作排程器 CM_PostgreSQL_Sync)跑完 → 各資料集 update.py → 發佈到 data 分支 → 觸發一次重新部署；
   股票查詢的資料(price_query)直接同步到 Cloudflare D1
 用法：python pipeline/run_local.py [資料集[:參數] ...]   (預設全部本機資料集；冒號後面是傳給 update.py 的參數，逗號分隔)；記錄寫在 ~/.cache/little-trader/local.log
-需要：本機 PostgreSQL 與 pgpass.conf、gh 已登入(gh auth login)
+需要：本機 PostgreSQL 與 pgpass.conf、gh 已登入(gh auth login)；沒有 gh 時改用 git 認證管理員存的 GitHub token
+(git credential fill，要有 repo、workflow 權限)發佈與觸發部署
+國安基金第 10 次護盤(topics:daily)的研究資料夾在公司電腦(連得到 CM 伺服器，沒有 PostgreSQL 與 gh)，
+那台由工作排程器「LittleTrader_nsf10」每天 09:30、17:30 只跑 python pipeline/run_local.py topics:daily；
+分點資料沒有新的一天時不發佈、不部署
 
 不用 Git Bash：電腦在新式待命(睡眠)時由排程喚醒執行，msys 的 bash.exe 會啟動失敗(0xC0000142)，
 所以發佈的步驟(同 publish_data.sh)也改用 Python 直接呼叫 git.exe。
 """
 import base64
+import hashlib
 import logging
 import os
 import shutil
@@ -73,6 +78,39 @@ def wait_cm_sync(max_min=60):
         time.sleep(30)
 
 
+def gh_token():
+    """GitHub token：先用 gh，沒有 gh 時用 git 認證管理員存的 token"""
+    if shutil.which('gh'):
+        return run(['gh', 'auth', 'token'])[1]
+    p = subprocess.run(['git', 'credential', 'fill'], input='protocol=https\nhost=github.com\n\n', capture_output=True, text=True,
+                       creationflags=NO_WINDOW, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+    token = next((x[9:] for x in p.stdout.splitlines() if x.startswith('password=')), '')
+    if not token:
+        raise RuntimeError('沒有 gh，git 認證管理員也沒有 GitHub token')
+    return token
+
+
+def deploy(token):
+    """觸發重新部署(deploy.yml)：有 gh 用 gh，沒有就直接呼叫 GitHub API"""
+    if shutil.which('gh'):
+        run(['gh', 'workflow', 'run', 'deploy.yml', '--ref', 'main', '--repo', REPO])
+        return
+    import requests
+    r = requests.post(f'https://api.github.com/repos/{REPO}/actions/workflows/deploy.yml/dispatches', json={'ref': 'main'}, timeout=30,
+                      headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'})
+    if r.status_code != 204:
+        raise RuntimeError(f'觸發部署失敗({r.status_code})：{r.text[:300]}')
+
+
+def digest(ds):
+    """web/data/<ds>/ 除了 meta.json 以外的內容雜湊，用來判斷資料有沒有變"""
+    h = hashlib.sha256()
+    for f in sorted((ROOT / 'web' / 'data' / ds).glob('*')):
+        if f.is_file() and f.name != 'meta.json':
+            h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()
+
+
 def publish(ds, token):
     """把 web/data/<ds>/ 發佈到 data 分支(只替換該資料夾、單一 commit)，邏輯同 publish_data.sh"""
     src = ROOT / 'web' / 'data' / ds
@@ -124,7 +162,7 @@ def main():
     failed, published = [], 0
     try:
         wait_cm_sync()
-        token = run(['gh', 'auth', 'token'])[1]
+        token = gh_token()
         for spec in datasets:
             ds, _, args = spec.partition(':')
             if ds == 'price_query':
@@ -143,15 +181,19 @@ def main():
                     log.info('topics：研究資料夾不在這台電腦或已過每日更新期限，略過')
                     continue
             try:
+                before = digest(ds)
                 out = run([python, str(ROOT / 'pipeline' / ds / 'update.py'), *filter(None, args.split(','))], cwd=ROOT, env=env)[1]
                 log.info('%s：\n%s', ds, out)
+                if ds == 'topics' and digest(ds) == before:     # 一天跑兩次，分點資料沒有新的一天就不重新發佈、部署
+                    log.info('topics：資料沒有變，不發佈')
+                    continue
                 publish(ds, token)
                 published += 1
             except Exception as e:  # noqa: BLE001
                 log.error('%s 失敗：%s', ds, e)
                 failed.append(ds)
         if published:
-            run(['gh', 'workflow', 'run', 'deploy.yml', '--ref', 'main', '--repo', REPO])
+            deploy(token)
             log.info('已觸發重新部署')
     except Exception as e:  # noqa: BLE001
         log.exception('執行失敗')
