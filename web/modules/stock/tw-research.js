@@ -751,7 +751,19 @@
     const pathFig = (div, P, title, xLabel) => LTChart.line(div, { x: P.x, xType: 'num', xFmt: v => String(v), height: 250, title, xLabel,
       yFmt: pctY, tipFmt: (s, v) => `${s.name}：${pc(v)}`, refY: [{ y: 0 }], refX: [{ x: 0 }],
       series: ACT.map(a => ({ name: a, color: AC[a], width: 2, y: P[a] })) });
-    const medSS = a => [{ name: '平均', y: B.stat[a].avg, color: AC[a], win: B.stat[a].win }, { name: '中位數', y: B.stat[a].med, color: CEW, win: B.stat[a].win }];
+    // 平均、中位數(較淡)長條依正負上色(紅正綠負)，可再加同期間買 0050(灰)；圖的下方一列比例(rate：贏 0050 的比例或勝率)
+    const fade = c => `color-mix(in srgb, ${c} 40%, transparent)`, sc = v => v >= 0 ? 'var(--up)' : 'var(--down)';
+    const signFig = (div, x, r, o = {}) => {
+      const ss = [{ name: '平均', y: r.avg, color: 'var(--up)', colors: r.avg.map(sc) }, { name: '中位數', y: r.med, color: fade('var(--up)'), colors: r.med.map(v => fade(sc(v))) }];
+      if (r.b0050) ss.push({ name: '同期間買 0050', y: r.b0050, color: CEW });
+      div.innerHTML = `<div></div><div style="display:grid;grid-template-columns:repeat(${x.length},1fr);padding:0 16px 0 58px;font-size:11.5px;color:var(--mute);text-align:center;">`
+        + r.rate.map(v => `<span>${(v * 100).toFixed(0)}%</span>`).join('') + `</div><p class="note" style="margin:2px 0 0;text-align:center;">上面一列是${o.rateName}</p>`;
+      LTChart.bars(div.children[0], { x, xAll: true, xFmt: v => v, height: 250, label: o.label, refY: [{ y: 0 }], yFmt: pctY, yMin: o.yMin, yMax: o.yMax,
+        tipFmt: (s, v, i) => `${s.name}：${pc(v)}${s.name === '平均' ? `(${o.rateName} ${(r.rate[i] * 100).toFixed(0)}%)` : ''}`, series: ss });
+      return ss;
+    };
+    const signLegend = ss => LTChart.legend(ss.map(s => ({ name: s.name === '平均' ? '平均(紅正、綠負)' : s.name === '中位數' ? '中位數(較淡)' : s.name, color: s.color })));
+    const statFig = (div, a) => div.insertAdjacentHTML('afterend', signLegend(signFig(div, B.wins, { ...B.stat[a], rate: B.stat[a].win }, { label: `${a}：比 0050 多漲`, rateName: '贏 0050 的比例' })));
     drawFigs(el, {
       '重點.png': div => {
         div.innerHTML = '<div></div><div style="margin-top:14px;"></div>';
@@ -759,8 +771,16 @@
         pathFig(div.children[1], B.pathE, '以生效日對齊，從生效前 1 日開始累積', '距離生效日(交易日)');
         div.insertAdjacentHTML('afterend', LTChart.legend(ACT.map(a => ({ name: a, color: AC[a] }))));
       },
-      '納入.png': div => winBars(div, medSS('納入'), { label: '納入：比 0050 多漲' }),
-      '剔除.png': div => winBars(div, medSS('剔除'), { label: '剔除：比 0050 多漲' }),
+      '納入.png': div => statFig(div, '納入'),
+      '剔除.png': div => statFig(div, '剔除'),
+      '交易.png': div => {   // 納入、剔除各一張，同一個縱軸刻度
+        const T = B.trade, all = ACT.flatMap(a => [...T[a].avg, ...T[a].med, ...T[a].b0050]).filter(Number.isFinite);
+        const yMin = Math.floor(Math.min(0, ...all) * 100) / 100, yMax = Math.ceil(Math.max(0, ...all) * 100) / 100;   // 取到整數 %，刻度才會標到最下面
+        div.innerHTML = ACT.map(a => `<p class="note" style="margin:${a === '納入' ? 0 : 14}px 0 4px;font-weight:600;">${a}(${Math.max(...T[a].n)} 筆)：宣布後做多，生效日當天以後做空，每筆報酬(扣成本)</p><div></div>`).join('');
+        let ss;
+        div.querySelectorAll(':scope > div').forEach((box, j) => { ss = signFig(box, T.wins, { ...T[ACT[j]], rate: T[ACT[j]].win }, { label: '每筆報酬', rateName: '勝率', yMin, yMax }); });
+        div.insertAdjacentHTML('afterend', signLegend(ss));
+      },
       '成交量.png': div => {
         const V = B.volE, ss = ACT.map(a => ({ name: a, color: AC[a], width: 2, y: V[a].map(v => Math.log10(v)) }));
         LTChart.line(div, { x: V.x, xType: 'num', xFmt: v => String(v), height: 250, xLabel: '距離生效日(交易日)', label: '成交量 ÷ 前一天 20 日均量(中位數)',
