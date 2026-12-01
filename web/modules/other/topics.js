@@ -77,7 +77,7 @@ window.LTTopics = (() => {
   /* ---------- 2026/11 台股暴跌，到底誰在賣？(other/topics/whosold) ----------
      資料集 topics_static 的 whosold.json(pipeline/topics_static/update.py，repo 裡已算好的資料，不每天更新)：
        weeks(三週的名稱、起訖、指數漲跌%)、who(各買賣方三週推估的實際買賣超，lo～hi 億元)、
-       daily(11/5～11/27 每天：加權指數、融資餘額、外資、投信、融資增減、國安基金、跌停／鎖死／漲停家數、ETF 申購贖回、自營商避險)、
+       daily(11/5～11/30 每天：加權指數、融資餘額、外資、投信、融資增減、國安基金、跌停／鎖死／漲停家數、ETF 申購贖回、自營商避險)、
        fut(9/1 起外資台指期淨未平倉，萬口，與加權指數)、report(報告 Markdown) */
   const yi0 = v => (v > 0 ? '+' : '') + Math.round(v).toLocaleString() + ' 億';
   const ser = (name, y, color) => ({ name, y, color });
@@ -113,7 +113,7 @@ window.LTTopics = (() => {
         ser('融資增減', cut(D.m), 'var(--ma120)'), ser('國安基金(推估)', cut(D.nsf), 'var(--amber)')];
       LTChart.bars(div, { x: cut(D.d), xFmt: md2, xAll: true, height: 280, label: '每天誰在買、誰在賣', title: '億元(上市＋上櫃)',
         series: ss, refY: [{ y: 0 }], yFmt: v => Math.round(v).toLocaleString(), tipFmt: (s, v) => yi(v) });
-      withLegend(div, ss, '國安基金 11/27 還沒有資料。');
+      withLegend(div, ss);
     },
     '6_外資期貨.png': (div, B) => {
       const F = B.fut;
@@ -135,7 +135,7 @@ window.LTTopics = (() => {
       const ss = [ser('申購', D.cre, 'var(--sec-etf)'), ser('贖回', D.red, 'var(--ma120)'), ser('台指、台灣50 正2反1淨申購(乘上倍數)', D.lev, 'var(--amber)')];
       LTChart.bars(div, { x: D.d, xFmt: md2, xAll: true, height: 260, label: '國內股票型 ETF 的申購與贖回', title: '億元',
         series: ss, refY: [{ y: 0 }], yFmt: v => Math.round(v).toLocaleString(), tipFmt: (s, v) => yi(v) });
-      withLegend(div, ss, '11/27 有 3 檔 ETF 還沒有資料。');
+      withLegend(div, ss, '11/30 有 4 檔小型 ETF 還沒有資料。');
     },
     '7_自營商避險.png': (div, B) => {
       const D = B.daily;
