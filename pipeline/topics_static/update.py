@@ -1,6 +1,9 @@
 """
 資料集 topics_static：其他 › 近期話題裡「不再每天更新」的研究報告 → web/data/topics_static/<話題>.json
   whosold.json  2026/11 台股暴跌，到底誰在賣？(國安基金決議後三週，2026/11/9～11/27，另列 11/30；資料到 11/30 為止，之後不再更新)
+  fcn.json      銀行熱賣的 FCN 是什麼？高配息背後的風險(研究在本機 ~/Desktop/ETF_PANEL/CLAUDE/其他策略/銀行FCN：
+                程式/分析.py 輸出的 網頁.json 就是 reports/fcn.json；README 去掉標題下的「FCN 是什麼」與流程圖(放在網頁上半部)、
+                圖片改成 fcn/檔名.png 就是 reports/fcn.md；流程圖 圖/流程.svg 複製成 web/assets/img/fcn-flow.svg)
 
 報告與圖表資料都已經算好、存在 repo 的 reports/：
   reports/<話題>.md    網頁版報告(第一行標題由這裡拿掉；圖片寫成 <報告>/檔名.png，由網頁 other/topics.js 依 JSON 重畫)
@@ -22,7 +25,7 @@ from common import dataset_dir, write_json, write_meta  # noqa: E402
 
 NAME = 'topics_static'
 REPORTS = HERE / 'reports'
-TOPICS = ['whosold']
+TOPICS = ['whosold', 'fcn']
 BANNED = ('證交所', '櫃買中心', '期交所', 'TWSE', 'TPEx', 'CM')   # 網頁不寫資料來源(CLAUDE.md)
 
 

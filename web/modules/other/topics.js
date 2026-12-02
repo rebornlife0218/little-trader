@@ -5,6 +5,8 @@
      八大行庫總公司每天的淨買(臺銀證券總公司／其他七家總公司)、決議後累計淨買前 10 大與報告 Markdown；不是回測，沒有淨值；2026 年底前每天更新
    · 2026/11 台股暴跌，到底誰在賣？(other/topics/whosold，上半部是三週各買賣方的推估實際買賣超)：資料集 topics_static 的 whosold.json
      (pipeline/topics_static/update.py，repo 裡已算好的資料與報告，不每天更新)；報告裡的圖依 JSON 重畫(WHOSOLD_FIGS)
+   · 銀行熱賣的 FCN 是什麼？高配息背後的風險(other/topics/fcn，上半部是 FCN 白話介紹與手繪流程圖 assets/img/fcn-flow.svg)：資料集 topics_static 的 fcn.json
+     (研究資料夾 程式/分析.py 輸出的 網頁.json，不每天更新)；報告裡的圖依 JSON 重畫(FCN_FIGS)
    上半部(精簡版)公開，下半部(完整報告)要登入(LT.loadReport)
    ========================================================================== */
 window.LTTopics = (() => {
@@ -174,8 +176,73 @@ window.LTTopics = (() => {
     });
   }
 
+  /* ---------- 銀行熱賣的 FCN 是什麼？高配息背後的風險(other/topics/fcn) ----------
+     資料集 topics_static 的 fcn.json(研究資料夾 程式/分析.py 輸出的 網頁.json，repo 裡已算好，不每天更新)：
+       n(模擬檔數)、win／lose([檔數, 平均報酬%, 最多／最差%])、ex(10/6 股價高點成立那檔：d、nvda、tsm，成立日 = 100)、
+       roll(一檔結束就再買一檔：d、fcn、spy 淨值，起點 = 1)、report(報告 Markdown)
+     上半部的流程圖是手繪風格的靜態圖 assets/img/fcn-flow.svg(研究的 圖/流程.svg)，不需要資料 */
+  const pct1 = v => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  const FCN_FIGS = {
+    '每檔報酬.png': (div, B) => {
+      const [wn, wm, wx] = B.win, [ln, lm, lx] = B.lose;
+      LTChart.bars(div, { x: [`賺錢的 ${(wn / B.n * 100).toFixed(1)}%`, `賠錢的 ${(ln / B.n * 100).toFixed(1)}%`], xFmt: v => v, xAll: true, height: 240,
+        label: `${B.n.toLocaleString()} 檔 6 個月 FCN：九成賺小錢，一成賠大錢`, title: '每檔平均報酬(%，含票息)',
+        series: [{ name: '平均報酬', y: [wm, lm], colors: ['var(--blue)', 'var(--amber)'] }],
+        refY: [{ y: 0 }, { y: wx, label: `最多 ${pct1(wx)}(票息封頂)` }, { y: lx, label: `最差 ${pct1(lx)}` }],
+        yFmt: v => Math.round(v) + '%', tipFmt: (s, v) => pct1(v) });
+      div.insertAdjacentHTML('afterend', `<p class="note">長條是平均報酬，虛線是最多與最差的一檔。賺錢的最多就是 6 個月票息 ${pct1(wx)}，賠錢的最差 ${pct1(lx)}。</p>`);
+    },
+    '實例_高點成立.png': (div, B) => {
+      const E = B.ex, ss = [ser('NVDA(輝達)', E.nvda, 'var(--blue)'), ser('TSM(台積電 ADR)', E.tsm, 'var(--amber)')];
+      LTChart.line(div, { ...byDay(E.d), height: 260, label: `${md2(E.d[0])} 股價高點成立的 FCN`, title: '兩檔股價(成立日 = 100)', series: ss,
+        yMin: 45, yMax: 120, yFmt: v => Math.round(v), tipFmt: (s, v) => v.toFixed(1),
+        refY: [{ y: 110, label: '提前出場價 110' }, { y: 100, label: '進場價 100' }, { y: 80, label: '轉換價 80' }, { y: 75, label: '下限保護價 75' }] });
+      withLegend(div, ss);
+    },
+    '滾動淨值.png': (div, B) => {
+      const R = B.roll, step = Math.ceil(R.d.length / 600), idx = R.d.map((_, i) => i).filter(i => i % step === 0 || i === R.d.length - 1);
+      const meta = [['FCN 滾動(年化票息 15%)', R.fcn, 'var(--blue)'], ['SPY 買進持有', R.spy, 'var(--mute)']];
+      LTChart.line(div, log => ({ x: idx.map(i => R.d[i]), xType: 'date', xFmt: (v, tip) => tip ? v : v.slice(0, 4), height: 280,
+        label: '一檔結束就再買一檔的 FCN 和 SPY', title: '淨值(起點 = 1)',
+        yFmt: log ? v => (10 ** v).toFixed(2) : v => v.toFixed(1), tipFmt: log ? (s, v) => (10 ** v).toFixed(2) : (s, v) => v.toFixed(2),
+        yTicks: log ? () => [0.75, 1, 1.5, 2, 3, 4].map(Math.log10) : undefined, refY: [{ y: log ? 0 : 1 }],
+        series: meta.map(([name, y, color]) => ({ name, color, y: idx.map(i => log ? Math.log10(y[i]) : y[i]) })) }));
+      withLegend(div, meta.map(([name, , color]) => ({ name, color })));
+    },
+  };
+
+  async function fcn(el, ctx) {
+    el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
+    let B, full;
+    try {
+      ({ data: B, full } = await LT.loadReport('topics_static', 'fcn.json'));
+    } catch (e) {
+      if (ctx.alive()) el.innerHTML = `<div class="panel"><p class="mute">研究資料尚未產生：${esc(e.message)}</p></div>`;
+      return;
+    }
+    if (!ctx.alive()) return;
+    el.innerHTML = `
+      ${LT.brief({ hero: full ? '' : (B.hero ? md(B.hero) : ''), chart: 'fcnBrief', items: [
+        ['FCN 是什麼', '銀行代賣、國外金融機構發行的投資商品。拿 100 萬買進、綁一兩檔股票，期限半年，每個月固定領利息(年利率常見 10%～20%)。股票沒大跌就拿回 100 萬；漲超過一成會提早還錢，但上漲的錢賺不到；股票大跌就被迫用比市價高的價格接股票，本金跟著縮水。'],
+        ['研究問題', '利息夠不夠補償被迫接股票的風險？一直買 FCN 和買 SPY 比如何？'],
+        ['怎麼看', '用輝達、台積電的歷史股價，照常見條款模擬每天成立一檔的 6 個月 FCN。'],
+        ['期間', `2016/1～${B.asof.replaceAll('-', '/')}。`]] })}
+      ${full ? `<div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>` : LT.reportLock()}`;
+    el.querySelector('#fcnBrief').innerHTML = `<img src="assets/img/fcn-flow.svg" alt="買 FCN 的流程：每月領利息；股票漲一成提前還錢，到期沒大跌拿回 100 萬，大跌就被迫用高價接股票" style="display:block;width:100%;height:auto;border-radius:8px;">`;
+    if (!full) return;   // 訪客：只有上半部
+    el.querySelectorAll('.md-fig [data-fig]').forEach(div => {
+      const f = div.dataset.fig.split('/').pop();   // 只看檔名(報告寫成 fcn/xxx.png)
+      if (FCN_FIGS[f]) FCN_FIGS[f](div, B);
+      else div.parentElement.remove();
+    });
+  }
+
   // 近期話題：依發布時間排序(新的在前)，date 是上架日期
   const TOPICS = [
+    { key: 'fcn', name: '銀行熱賣的 FCN 是什麼？高配息背後的風險', report: true, date: '2026-12-02',
+      desc: 'FCN 每月配高利息，代價是股票大跌時被迫用高價接股票：用輝達、台積電的歷史股價模擬，看利息夠不夠補風險',
+      summary: '九成賺錢但平均只賺 4.8%，一成賠錢平均賠 17.2%；一直買下去年化 7.7%，不如 SPY 的 12.7%。',
+      run: (el, ctx) => fcn(el, ctx) },
     { key: 'whosold', name: '2026/11 台股暴跌，到底誰在賣？', report: true, date: '2026-11-29',
       desc: '國安基金進場後三週，台股先漲、再大跌、又反彈：拆開外資、投信、融資、放空、ETF 和國安基金，看每週是誰在賣、誰在接',
       summary: '外資三週都在賣，漲跌取決於外資以外的人：大跌那週融資斷頭和投信一起賣，反彈那週只剩外資在賣，買 ETF 的人和國安基金接得住。',
@@ -190,5 +257,5 @@ window.LTTopics = (() => {
     groups: [{ name: '', items: [...TOPICS].sort((a, b) => b.date.localeCompare(a.date))
       .map(x => ({ ...x, tags: `${x.date.replaceAll('-', '/')} 發布` })) }],
   });
-  return { nsf10, whosold };
+  return { nsf10, whosold, fcn };
 })();
