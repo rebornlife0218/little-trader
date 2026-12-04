@@ -124,6 +124,73 @@ def live_trade(P, s, e, h):
     return din, None, round(float(got / cost - 1), 5), 'sell' if e + h - 1 <= len(D) else 'hold'
 
 
+def _lim(RC, t):
+    """第 t 天的漲停價、跌停價(前一個交易日原始收盤 × 1.1 無條件捨去、× 0.9 無條件進位到升降單位)"""
+    from tw_strategy.events import tick
+    p = RC[t - 1] if t > 0 and np.isfinite(RC[t - 1]) else RC[t]
+    up, dn = p * 1.1, p * 0.9
+    return np.floor(round(up / tick(up), 6)) * tick(up), np.ceil(round(dn / tick(dn), 6)) * tick(dn)
+
+
+def windows(B, D, h):
+    """每次訊號(含最新一次)的 0050 進出場：{訊號日: (進場日位置 = 訊號隔天, 出場日位置 = 進場日算第 1 日的第 h 個交易日)}"""
+    sigs = sorted(set(B['signals']) | ({B['current']} if B.get('current') else set()))
+    return {s: (e, e + h - 1) for s in sigs for e in [int(D.searchsorted(pd.Timestamp(s), side='right'))]}
+
+
+def bench_dip(B, P, h):
+    """同期大跌抄底 0050：每次訊號隔天開盤買 0050，第 h 個交易日收盤賣，其他時間持有現金；持有期間重疊時接著持有到較晚的出場日。
+    滑價、手續費、交易稅同 tw_strategy/events.py(和研究的 0050 比較一致)，用還原價(含股息)、不取整數股；還沒到出場日就持有到最新收盤。
+    回傳對齊 B['d'] 的淨值(第一天 = 第一次訊號日收盤 = 1)"""
+    from tw_strategy.events import FEE, TAX, fill
+    D = P['c'].index
+    RO, RC, O, C = (P[k]['0050'].to_numpy() for k in ('open', 'close', 'o', 'c'))
+    segs = []
+    for e, x in sorted(windows(B, D, h).values()):
+        if e >= len(D):
+            continue
+        if segs and e <= segs[-1][1] + 1:
+            segs[-1][1] = max(segs[-1][1], x)
+        else:
+            segs.append([e, x])
+    nav, cash, units, k = np.ones(len(D)), 1.0, 0.0, 0
+    for t in range(len(D)):
+        if k < len(segs) and t == segs[k][0]:                       # 開盤買進
+            units, cash = cash / (fill(RO[t], True, *_lim(RC, t)) * O[t] / RO[t] * (1 + FEE)), 0.0
+        if units and t == segs[k][1]:                                 # 收盤賣出
+            cash, units, k = units * fill(RC[t], False, *_lim(RC, t)) * C[t] / RC[t] * (1 - FEE - TAX), 0.0, k + 1
+        nav[t] = cash + units * C[t]
+    s = pd.Series(nav, index=D)
+    s = (s / s.loc[pd.Timestamp(B['d'][0])]).reindex(pd.to_datetime(B['d'])).ffill()
+    return [rnd(v) for v in s]
+
+
+def bench_trade(P, e, x):
+    """0050 一筆：位置 e 開盤買、x 收盤賣(還沒到 x 用最新收盤)，扣成本、含股息"""
+    from tw_strategy.events import FEE, TAX, fill
+    RO, RC, O, C = (P[k]['0050'].to_numpy() for k in ('open', 'close', 'o', 'c'))
+    x = min(x, len(C) - 1)
+    if e > x:
+        return None
+    buy = fill(RO[e], True, *_lim(RC, e)) * O[e] / RO[e] * (1 + FEE)
+    return rnd(fill(RC[x], False, *_lim(RC, x)) * C[x] / RC[x] * (1 - FEE - TAX) / buy - 1)
+
+
+def sig_live(B, T, P):
+    """最新一次訊號(研究的 sig 還沒有它，買進的股票還在持有)也列進「每次大跌：和 0050 比」：
+    [訊號日, 實際買進檔數, 勝率, 每筆平均, 最好, 最差, 0050 同樣進出場, 是否全部出場]；報酬用 live(單筆、扣成本、不含加減碼)"""
+    cur = B.get('current')
+    if not cur or cur in {r[0] for r in T['sig']}:
+        return None
+    rows = [x for x in T.get('live', []) if x[2] == cur]
+    r = pd.Series([x[5] for x in rows if x[6] in ('hold', 'sell', 'done') and x[5] is not None], dtype=float)
+    if r.empty:
+        return None
+    e, x = windows(B, P['c'].index, T['h'])[cur]
+    return [cur, len(r), rnd((r > 0).mean()), rnd(r.mean()), rnd(r.max()), rnd(r.min()), bench_trade(P, e, x),
+            all(x[6] in ('done', 'fail') for x in rows)]
+
+
 def live(B, prices=live_prices):
     """各版本的 live：[代號, 名稱, 訊號日, 進場日, 出場日, 報酬, 狀態]，包含最新一次訊號選出的股票(upcoming)與研究裡持有中的交易"""
     todo = {}
@@ -153,6 +220,11 @@ def main():
         if not B:
             raise RuntimeError('讀不到 data 分支或本機的 tw_dip/dip.json')
         B['live_asof'] = live(B)
+        # 同期大跌抄底 0050(主策略的持有天數)與最新一次訊號 vs 0050(0050 股價從第一次訊號日起)
+        P = live_prices({'0050'}, B['d'][0])
+        B['b0050dip'] = bench_dip(B, P, B['strats'][0]['h'])
+        for T in B['strats']:
+            T['sig_live'] = sig_live(B, T, P)
         out = dataset_dir(NAME)
         write_json(out / 'dip.json', B)
         write_meta(NAME, '台股日資料與月營收(本機計算)', '', '研究不定期更新，近期明細的報酬每天更新', asof=B['asof'], live_asof=B['live_asof'])

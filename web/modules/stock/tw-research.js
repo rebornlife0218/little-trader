@@ -105,10 +105,10 @@
       <div class="doc">${md(src)}</div>
     </div>`;
   // 精簡版(LT.brief)的績效卡片(ts = 交易統計)與累積報酬圖：主要版本 vs 0050；短期間(同一年內)橫軸標月/日
-  function briefChart(el, d, nav, b0050, name, color, ts) {
+  function briefChart(el, d, nav, b0050, name, color, ts, bName = '0050 買進持有') {
     const box = el.querySelector('#twrBriefStats');
     if (box && ts) { const { stats, vs0050Cards, tradeCards } = W(); box.innerHTML = vs0050Cards(stats(nav), stats(b0050), ts) + tradeCards(ts) + extraCards(ts); }
-    W().navCharts({ d, i0: 0, navs: { s: nav, b0050 }, meta: { s: { name, color }, b0050: { name: '0050 買進持有', color: C0050 } },
+    W().navCharts({ d, i0: 0, navs: { s: nav, b0050 }, meta: { s: { name, color }, b0050: { name: bName, color: C0050 } },
       main: 's', chart: el.querySelector('#twrBrief'), legend: el.querySelector('#twrBriefLegend'), xFmt: dateFmt(d) });
   }
   const NO_STOP = '不設停利停損。';
@@ -589,26 +589,31 @@
       'vol_fill.png': div => bars(div, ks, VOLS.map(q => ({ name: q, y: B.vol[q].fill0, color: VC[q] })), { rate: true, label: '當天回到實體 K 棒內的比例', y: '回到實體的比例' }),
     });
   }
-  /* ---------- 大跌後抄底選股(資料集 tw_dip 的 dip.json)：融資大減訊號時買跌幅＋基本面＋投信＋融資(或不看融資)第 10 組 × 持有 60 / 20 日 ----------
-     資金規則同台股策略(本金 100 萬、複利、1 ÷ 平均一天持有檔數的上限)，和 0050 買進持有比；進場是使用者指定的例外：隔天開盤一律買得到，開盤跌停不買 */
+  /* ---------- 大跌後抄底選股(資料集 tw_dip 的 dip.json)：融資大減訊號時買跌幅＋基本面＋投信＋融資第 10 組、持有 60 日(網頁只放這個版本) ----------
+     資金規則同台股策略(本金 100 萬、複利、1 ÷ 平均一天持有檔數的上限)；進場是使用者指定的例外：隔天開盤一律買得到，開盤跌停不買。
+     上半部的報酬圖和「0050 同期大跌抄底」(B.b0050dip：每次訊號隔天開盤買 0050、持有同樣天數，其他時間持有現金)比；完整報告另畫 0050 買進持有 */
   // T.sig = [[訊號日, 實際買進檔數, 勝率, 每筆平均, 最好, 最差, 0050 同樣進出場的報酬]]
-  const dipCards = (T, Sx) => {
+  // T.sig_live = 最新一次訊號(還在持有、研究還沒列進 sig)：同 sig 的欄位 + 是否全部出場，報酬用每天更新的 live(不含加減碼)
+  // 績效卡片和「0050 同期大跌抄底」比(B.b0050dip，沒有時退回 0050 買進持有)：dip = true 時卡片上的比較寫「同期抄底 0050」
+  const dipCards = (T, Sx, dip) => {
     const { card, stats, vs0050Cards, tradeCards } = W(), t = T.ts, wins = (T.sig || []).filter(r => r[3] > r[6]).length;
-    return vs0050Cards(stats(T.nav), Sx, t) + (T.sig ? card(`${wins} / ${T.sig.length} 次`, '每次大跌贏 0050', `同樣持有 ${T.h} 日、都扣成本`, wins * 2 > T.sig.length ? 'up' : '') : '')
+    const vs = vs0050Cards(stats(T.nav), Sx, t);
+    return (dip ? vs.replaceAll('0050：', '同期抄底 0050：') : vs) + (T.sig ? card(`${wins} / ${T.sig.length} 次`, '每次大跌贏 0050', `同樣持有 ${T.h} 日、都扣成本`, wins * 2 > T.sig.length ? 'up' : '') : '')
       + tradeCards(t) + extraCards({ ...t, fail: 0 }) + (t.fail ? card(`${t.fail.toLocaleString()} 筆`, '隔天開盤跌停不買', '放棄的訊號') : '');
   };
-  const dipSigTable = T => {
-    const { pct, cls } = W();
+  const dipSigTable = (T, asof) => {
+    const { pct, cls } = W(), L = T.sig_live, ymd = v => v.replace(/-/g, '/');
+    const row = ([d, n, w, m, hi, lo, b], tag = '') => `<tr><td>${ymd(d)}${tag}</td><td>${n}</td><td>${(w * 100).toFixed(0)}%</td><td class="${cls(m)} ${b != null && m > b ? 'beat' : ''}">${pct(m, 1)}</td>
+        <td>${pct(hi, 0)} / ${pct(lo, 0)}</td><td class="${b == null ? '' : cls(b)}">${b == null ? '—' : pct(b, 1)}</td><td class="${b == null ? '' : cls(m - b)}">${b == null ? '—' : ((m - b) * 100).toFixed(1)}</td></tr>`;
     return `<div class="tablewrap"><table class="stattable us-strat"><thead><tr><th>訊號日</th><th>檔數</th><th>勝率</th><th>每筆平均</th><th>最好 / 最差</th><th>0050 ${T.h} 日</th><th>相差</th></tr></thead><tbody>
-      ${T.sig.map(([d, n, w, m, hi, lo, b]) => `<tr><td>${d.replace(/-/g, '/')}</td><td>${n}</td><td>${(w * 100).toFixed(0)}%</td><td class="${cls(m)} ${m > b ? 'beat' : ''}">${pct(m, 1)}</td>
-        <td>${pct(hi, 0)} / ${pct(lo, 0)}</td><td class="${cls(b)}">${pct(b, 1)}</td><td class="${cls(m - b)}">${((m - b) * 100).toFixed(1)}</td></tr>`).join('')}
-      </tbody></table></div><p class="note">檔數是實際買進的檔數(扣掉隔天開盤跌停沒買的)；每筆平均含加減碼與成本；0050 = 同樣隔天開盤買、第 ${T.h} 個交易日收盤賣，扣成本、含股息；相差 = 每筆平均 − 0050(百分點)。</p>`;
+      ${T.sig.map(r => row(r)).join('')}${L ? row(L, L[7] ? '' : ' <small class="mute">持有中</small>') : ''}
+      </tbody></table></div><p class="note">檔數是實際買進的檔數(扣掉隔天開盤跌停沒買的)；每筆平均含加減碼與成本；0050 = 同樣隔天開盤買、第 ${T.h} 個交易日收盤賣，扣成本、含股息；相差 = 每筆平均 − 0050(百分點)。${
+        L ? `${ymd(L[0])} 這次${L[7] ? '' : `還在持有，報酬以 ${ymd(asof)} 收盤計(個股與 0050 都扣賣出成本)，`}用單筆報酬、不含加減碼，研究更新後會換成資金回測的數字。` : ''}</p>`;
   };
   async function dip(el, ctx, S) {
     const [B, full] = await load(el, ctx, 'dip', 'tw_dip');
     if (!B) return;
-    const C = SERIES.dip.color;
-    let k = B.strats[0].key;
+    const C = SERIES.dip.color, T0 = B.strats[0], DIP0050 = '0050 同期大跌抄底';
     el.innerHTML = `
       ${LT.brief({ hero: heroOf(B, full), updated: 'tw_dip', chart: 'twrBrief', stats: 'twrBriefStats', recent: 'twrRecent', items: [
         ['邏輯', '指數跌深、融資又被大量斷頭砍出的那幾天，挑跌得深、營收還在成長、投信抱著、大跌前融資用得滿的股票，等被錯殺的股票補漲。'],
@@ -617,21 +622,18 @@
       ${!full ? LT.reportLock() : `<div class="panel">
         <h3>${esc(S.name)} ${tag(S.series)}</h3>
         <div class="doc">
-          <p><b>規則</b>：融資金額單日變化 z ≥ 3、加權指數收盤跌破布林下軌、收盤離當天低點 ≥ 25% 的訊號日收盤，在可買股票(近 5 日平均成交量 ≥ 500 張或平均成交金額 > 5,000 萬、上市櫃滿 120 個交易日)裡依「20 日乖離(越負越前面)」、「近 3 個月營收年增率平均」、「投信持股比率」、「5 個交易日前的融資使用率」四個因子的百分位平均排名，取前 10%；隔天開盤買進，第 60 或 20 個交易日收盤賣出。另比較不看融資的跌幅＋基本面＋投信。</p>
+          <p><b>規則</b>：融資金額單日變化 z ≥ 3、加權指數收盤跌破布林下軌、收盤離當天低點 ≥ 25% 的訊號日收盤，在可買股票(近 5 日平均成交量 ≥ 500 張或平均成交金額 > 5,000 萬、上市櫃滿 120 個交易日)裡依「20 日乖離(越負越前面)」、「近 3 個月營收年增率平均」、「投信持股比率」、「5 個交易日前的融資使用率」四個因子的百分位平均排名，取前 10%；隔天開盤買進，第 ${T0.h} 個交易日收盤賣出。</p>
+          <p><b>${DIP0050}</b>：同樣每次訊號隔天開盤買 0050、第 ${T0.h} 個交易日收盤賣，其他時間持有現金(持有期間重疊時接著持有)，扣成本、含股息；用來看選股比直接在大跌時買 0050 多賺多少。</p>
           <p><b>進場(使用者指定)</b>：隔天開盤一律當作買得到(開盤漲停也買)，只有隔天開盤跌停不買。</p>
           <p><b>資金分配</b>：每檔上限 = 前一天收盤總資產 ÷ 平均一天持有檔數(只用進場日之前的持股紀錄、只算有部位的日子；之前有部位的日子不到 20 個交易日時上限 20%)；有新股票進場的那天，新股票的目標金額 = 前一天收盤總資產 × min(上限, 1 ÷ 持有檔數)；先用現金買，現金不夠時差額由舊持股平均分攤(每檔減碼相等的金額，以整數股調整)。${MONEY}</p>
         </div>
-        <div class="paramgrid opt-form" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:12px;">
-          <div class="paramitem"><label for="twrS">版本</label><select id="twrS">${B.strats.map(s => `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join('')}</select></div>
-        </div>
       </div>
       <div id="twrView"></div>
-      <div class="panel"><h3>四個版本比較</h3><div id="twrAll"></div></div>
       ${reportPanel(S, B.report)}`}`;
     const $ = s => el.querySelector(s);
-    const T0 = B.strats[0];
-    briefChart(el, B.d, T0.nav, B.b0050, T0.name, C, null);
-    $('#twrBriefStats').innerHTML = dipCards(T0, W().stats(B.b0050));
+    briefChart(el, B.d, T0.nav, B.b0050dip || B.b0050, T0.name, C, null, B.b0050dip ? DIP0050 : undefined);
+    const dipStats = () => W().stats(B.b0050dip || B.b0050);
+    $('#twrBriefStats').innerHTML = dipCards(T0, dipStats(), !!B.b0050dip);
     if (!full) return;   // 訪客：只有上半部(近期明細也要登入)
     // 近期明細：主策略的交易，最新的在前；最新一次訊號選出的股票與持有中的交易，報酬依每天收盤更新(live，pipeline 每天算)
     // 框起來排最前面：還沒進場的(下個交易日開盤買進)、到期或跌停延後中的(下個交易日收盤賣出)
@@ -666,22 +668,22 @@
         <td>${ymd(r[4]) + (r[6] === 'delist' ? ' <small class="mute">下市櫃</small>' : '')}</td><td>—</td><td class="${W().cls(r[5])}">${W().pct(r[5], 2)}</td></tr>`)]);
     function draw() {
       const { stats, vs0050Txt, navCharts } = W();
-      const T = B.strats.find(s => s.key === k), x = stats(T.nav), Sx = stats(B.b0050);
+      const T = T0, x = stats(T.nav), Sx = stats(B.b0050);
       $('#twrView').innerHTML = `
         <div class="panel">
           <h3>${esc(T.name)}</h3>
-          <div class="statgrid" style="margin:12px 0;">${dipCards(T, Sx)}</div>
+          <div class="statgrid" style="margin:12px 0;">${dipCards(T, dipStats(), !!B.b0050dip)}</div>
           <ul class="insight"><li>${vs0050Txt(B.d[1], B.asof, x, Sx)}。</li></ul>
           <h4>累積報酬與回撤：${esc(T.name)} vs 0050</h4>
           <div id="twrChart"></div><div id="twrLegend"></div>
           <h4>每年報酬</h4>
           ${yearTableHtml(B.d, [{ name: T.name, nav: T.nav, cmp: true }], B.b0050)}
           <h4>每次大跌：和 0050 比</h4>
-          ${dipSigTable(T)}
+          ${dipSigTable(T, B.live_asof)}
         </div>`;
-      navCharts({ d: B.d, i0: 0, navs: { s: T.nav, b0050: B.b0050 }, meta: { s: { name: T.name, color: C }, b0050: { name: '0050 買進持有', color: C0050 } },
+      const dip0050 = B.b0050dip ? { navs: { dip: B.b0050dip }, meta: { dip: { name: DIP0050, color: CEW } } } : { navs: {}, meta: {} };
+      navCharts({ d: B.d, i0: 0, navs: { s: T.nav, ...dip0050.navs, b0050: B.b0050 }, meta: { s: { name: T.name, color: C }, ...dip0050.meta, b0050: { name: '0050 買進持有', color: C0050 } },
         main: 's', chart: $('#twrChart'), legend: $('#twrLegend') });
-      $('#twrAll').innerHTML = compareTable(B.strats.map(s => ({ name: s.name, nav: s.nav, ts: s.ts, main: s.key === k })), Sx);
     }
     // 十分位：每個條件一張小長條圖(第 1～10 組的超額，紅漲綠跌)，看是否一路變好
     const pc1 = v => Number.isFinite(v) ? W().pct(v, 1) : '—';
@@ -718,7 +720,6 @@
         });
       },
     });
-    $('#twrS').onchange = () => { k = $('#twrS').value; draw(); };
     draw();
   }
   /* ---------- MSCI 指數調整(資料集 tw_msci 的 msci.json)：納入、剔除 MSCI 台灣指數的股票，宣布前後、生效前後 8 個期間的超額(個股 − 0050)；不是回測，沒有淨值 ---------- */

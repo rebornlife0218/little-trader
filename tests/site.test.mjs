@@ -89,10 +89,10 @@ test('精簡版的先講結論：只取報告開頭的 > 引言', async () => {
   assert.equal(ms.hero, '> **先講結論**：辛');
   assert.deepEqual(Object.keys(ms).sort(), ['asof', 'hero', 'n', 'start', 'stat', 'wins'], 'MSCI 指數調整：精簡版只有 8 個期間的平均超額');
   assert.deepEqual(Object.keys(ms.stat.納入).sort(), ['avg', 'win']);
-  const dp = BRIEFS.tw_dip('dip.json', { asof: 'x', d: [], b0050: [1], signals: [], current: 'y', live_asof: 'z', dec: {}, top: {}, ctl: {}, report: '> **先講結論**：庚\n\n## 一、研究目的\n機密',
-    strats: [{ key: 'fim_60', name: 'a', h: 60, nav: [1], ts: {}, sig: [], trades: [['2330', '台積電']], upcoming: [['2330', '台積電']], live: [['2330', '台積電']] }, { key: 'fi_20', nav: [1] }] });
+  const dp = BRIEFS.tw_dip('dip.json', { asof: 'x', d: [], b0050: [1], b0050dip: [1], signals: [], current: 'y', live_asof: 'z', dec: {}, top: {}, ctl: {}, report: '> **先講結論**：庚\n\n## 一、研究目的\n機密',
+    strats: [{ key: 'fim_60', name: 'a', h: 60, nav: [1], ts: {}, sig: [], sig_live: ['y'], trades: [['2330', '台積電']], upcoming: [['2330', '台積電']], live: [['2330', '台積電']] }, { key: 'fi_20', nav: [1] }] });
   assert.equal(dp.hero, '> **先講結論**：庚');
-  assert.deepEqual(Object.keys(dp).sort(), ['asof', 'b0050', 'd', 'hero', 'strats'], '大跌後抄底選股：精簡版只有主策略與 0050');
+  assert.deepEqual(Object.keys(dp).sort(), ['asof', 'b0050', 'b0050dip', 'd', 'hero', 'strats'], '大跌後抄底選股：精簡版只有主策略與 0050');
   assert.deepEqual(Object.keys(dp.strats[0]).sort(), ['h', 'key', 'name', 'nav', 'sig', 'ts'], '大跌後抄底選股：交易明細與即將進場的股票要登入');
   const n = BRIEFS.index_research('nsf.json', { asof: 'x', x: [0], paths: [], events: [{ b240: -0.2 }], report: '> **先講結論**：丁\n\n## 一、研究目的\n機密' });
   assert.equal(n.hero, '> **先講結論**：丁');
