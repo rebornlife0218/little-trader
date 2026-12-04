@@ -120,12 +120,13 @@
     const per = cols.map(c => W().yearTable(d, 0, c.nav, b0050));
     return base.map((r, i) => ({ label: r.label, b: r.b, v: per.map(p => p[i].r) }));
   }
-  function yearTableHtml(d, cols, b0050) {
+  // bName = 比較對象的名稱(預設 0050 買進持有，寫「0050」)
+  function yearTableHtml(d, cols, b0050, bName = '0050') {
     const rows = yearRows(d, cols, b0050);
     const wins = j => rows.filter(r => r.v[j] > r.b).length;
-    return `<div class="tablewrap"><table class="stattable us-year"><thead><tr><th>年度</th>${cols.map(c => `<th>${esc(c.name)}</th>`).join('')}<th>0050</th></tr></thead><tbody>
+    return `<div class="tablewrap"><table class="stattable us-year"><thead><tr><th>年度</th>${cols.map(c => `<th>${esc(c.name)}</th>`).join('')}<th>${esc(bName)}</th></tr></thead><tbody>
       ${rows.slice().reverse().map(r => `<tr><td>${r.label}</td>${r.v.map((v, j) => W().heat(v, cols[j].cmp && v > r.b)).join('')}${W().heat(r.b, false)}</tr>`).join('')}
-      <tr class="allrow"><td>贏 0050 的年數</td>${cols.map((c, j) => `<td>${c.cmp ? `${wins(j)} / ${rows.length}` : '—'}</td>`).join('')}<td>—</td></tr></tbody></table></div>`;
+      <tr class="allrow"><td>贏 ${esc(bName)} 的年數</td>${cols.map((c, j) => `<td>${c.cmp ? `${wins(j)} / ${rows.length}` : '—'}</td>`).join('')}<td>—</td></tr></tbody></table></div>`;
   }
   // 比較表：rows = [{ name, nav, ts, main }]；S = 0050 的 stats
   function compareTable(rows, S) {
@@ -668,16 +669,16 @@
         <td>${ymd(r[4]) + (r[6] === 'delist' ? ' <small class="mute">下市櫃</small>' : '')}</td><td>—</td><td class="${W().cls(r[5])}">${W().pct(r[5], 2)}</td></tr>`)]);
     function draw() {
       const { stats, vs0050Txt, navCharts } = W();
-      const T = T0, x = stats(T.nav), Sx = stats(B.b0050);
+      const T = T0, x = stats(T.nav), Sx = dipStats(), BN = B.b0050dip ? '同期抄底 0050' : '0050';
       $('#twrView').innerHTML = `
         <div class="panel">
           <h3>${esc(T.name)}</h3>
           <div class="statgrid" style="margin:12px 0;">${dipCards(T, dipStats(), !!B.b0050dip)}</div>
-          <ul class="insight"><li>${vs0050Txt(B.d[1], B.asof, x, Sx)}。</li></ul>
+          <ul class="insight"><li>${vs0050Txt(B.d[1], B.asof, x, Sx).replaceAll('0050', BN)}。</li></ul>
           <h4>累積報酬與回撤：${esc(T.name)} vs 0050</h4>
           <div id="twrChart"></div><div id="twrLegend"></div>
           <h4>每年報酬</h4>
-          ${yearTableHtml(B.d, [{ name: T.name, nav: T.nav, cmp: true }], B.b0050)}
+          ${yearTableHtml(B.d, [{ name: T.name, nav: T.nav, cmp: true }], B.b0050dip || B.b0050, BN)}
           <h4>每次大跌：和 0050 比</h4>
           ${dipSigTable(T, B.live_asof)}
         </div>`;
