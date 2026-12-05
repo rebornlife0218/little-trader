@@ -67,6 +67,8 @@ export const BRIEFS = {
   //   FCN 的精簡版只有先講結論(上半部的流程圖是靜態圖)
   topics_static: (f, j) => f === 'whosold.json' ? withHero(pick(j, ['asof', 'weeks', 'who']), j)
     : f === 'fcn.json' ? withHero(pick(j, ['asof']), j) : null,
+  // ETF折溢價(etf/premium.js)：精簡版只有各類 ETF 偏離淨值超過 1% 的天數比例(先講結論的圖)與資料期間
+  etf_premium: (f, j) => f === 'premium.json' ? withHero(pick(j, ['asof', 'start', 'n_etf', 'by_type']), j) : null,
   // A 系列 ETF 跟單(etf/research.js)：精簡版只有「加碼｜全部｜跟單出場」
   etf_research: (f, j) => {
     if (f !== 'etf_follow.json') return null;

@@ -3,6 +3,16 @@
 // 研究更新、數字改變時要一起改這裡
 export const TOPICS = [
   {
+    key: 'etf_premium', name: 'ETF折溢價', section: 'ETF大禮包', path: 'etf/pack/premium', style: 'whiteboard',
+    cover: { tag: 'ETF 新手必看', hook: '你買的 ETF，\n可能**多付了錢**\n自己卻不知道？', sub: '市價不等於淨值：\n一張白板看懂折溢價' },
+    pain: { title: '買 ETF 時，\n你是不是…', items: [['🛒', '看到熱門 ETF\n就**直接市價單**買進'], ['🆕', '新 ETF **一掛牌**\n就搶著買'], ['💰', '想領息，**除息前一天**\n才追買']] },
+    points: [
+      { title: '國內 ETF 很少買貴，\n**國外 ETF** 要小心', lead: '近 3 年，收盤偏離淨值超過 1% 的日子', bars: [{ label: '🇹🇼 0050', value: 1.4, text: '1.4%' }, { label: '🌎 國外股票 ETF(中位數)', value: 28.8, text: '28.8%' }], q: '國外 ETF 盤後的折溢價\n多半是**時差**，要看盤中預估淨值' },
+      { title: '這兩種時候\n最容易**買貴**', vs: [{ label: '🆕 剛掛牌第一天', num: '平均溢價 0.57%', sub: '將近六成收在溢價，幾天後就回到淨值附近' }, { label: '⛔ 申購暫停、國外休市', num: '溢價最高 224%', sub: '00887 在中國休市期間被搶買' }], note: '除息前一天也比平常貴約 0.15～0.2 個百分點' },
+    ],
+    save: '下次買 ETF 前\n先拿出來看！', share: '剛開始存 ETF\n的朋友', cta: '7 個避免買貴的方法',
+  },
+  {
     key: 'etf_follow', name: 'A系列ETF跟單', section: 'ETF研究', path: 'etf/research/etf_follow',
     cover: { tag: '實測 10 檔主動式 ETF', hook: '看到經理人\n**加碼**就跟著買？\n先看完這 5 張 ✋', sub: '我們把經理人 16 個月來的每一筆動作\n全部跟了一遍，結果有點意外' },
     pain: { title: '主動式 ETF\n**每天公布**買了什麼，\n於是你…', items: [['😍', '看到「經理人大買某檔」\n就**好想跟**'], ['😵', '跟著買了，**卻不知道**\n什麼時候該賣'], ['🤔', '忙了半天，**到底有沒有**\n比直接買 0050 好？']] },

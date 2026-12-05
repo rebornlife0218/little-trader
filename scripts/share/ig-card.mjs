@@ -1,5 +1,6 @@
 // IG 圖卡的版面(1080×1350)：5 張照「門面、戳痛點、重點 1、重點 2、邀請卡」，內容在 ig-topics.mjs
 // 浮水印只在每張最下面一行(LOGO、網站名稱、第幾張)，不壓到內容
+// 主題設 style: 'whiteboard' 時用白板手繪教學風(白底＋白板框、楷書、白板筆配色、框線用 SVG 濾鏡做出手畫的抖動、重點畫螢光筆)
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 文字裡的 **重點** 換成主色
 const hl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
@@ -45,6 +46,26 @@ const CSS = `
   .foot b{color:var(--text);font-weight:700;}
   .dots{display:flex;gap:10px;} .dots i{width:14px;height:14px;border-radius:50%;background:var(--border);} .dots i.on{background:var(--amber);}`;
 
+// 白板手繪教學風(body.wb)：只覆寫顏色、字型與框線，版面同上
+const WB_CSS = `
+  .wb{--bg:#fff;--text:#1f2937;--mute:#4b5563;--panel:#fff;--panel2:#f1f3f5;--border:#9ca3af;--amber:#d97706;--blue:#1d4ed8;}
+  .wb .card{background:#fff;font-family:'DFKai-SB','標楷體','KaiTi','Microsoft JhengHei',serif;box-shadow:inset 0 0 0 24px #c9ced6, inset 0 0 0 28px #aab1bb;}
+  .wb .hook,.wb .h,.wb .q,.wb .cta .big,.wb .vs .num,.wb .bar .lbl b{font-weight:400;}
+  .wb em{color:#dc2626;background:linear-gradient(transparent 60%, rgba(253,224,71,.8) 60%);padding:0 4px;}
+  .wb .tag{background:none;color:var(--blue);position:relative;font-weight:400;}
+  .wb .tag::before,.wb .step::before,.wb .vs .box::before,.wb .cta::before,.wb .bar .track::before{content:'';position:absolute;inset:0;border:4px solid currentColor;border-radius:inherit;filter:url(#wbRough);pointer-events:none;}
+  .wb .step,.wb .vs .box,.wb .cta{position:relative;border:none;background:#fff;color:var(--text);}
+  .wb .step .n{background:rgba(253,224,71,.85);color:#111;font-weight:400;}
+  .wb .vs .box.bad::before{border-color:#dc2626;} .wb .vs .box.good::before{border-color:#15803d;}
+  .wb .vs .bad .num{color:#dc2626;} .wb .vs .good .num{color:#15803d;}
+  .wb .bar .track{position:relative;background:#fff;color:var(--text);overflow:visible;}
+  .wb .bar .fill{filter:url(#wbRough);}
+  .wb .bar:nth-child(1) .fill{background:rgba(253,224,71,.9) !important;} .wb .bar:nth-child(2) .fill{background:rgba(29,78,216,.75) !important;}
+  .wb .swipe,.wb .cta .big{color:var(--blue);}
+  .wb .cta::before{border-color:var(--blue);}
+  .wb .dots i.on{background:var(--blue);}`;
+const WB_SVG = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wbRough"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></svg>';
+
 // 重點卡的兩種內容：vs(兩格對比)或 bars(長條比較)
 function point(p) {
   if (p.vs) return `<div class="vs">${p.vs.map(b => `<div class="box ${b.good ? 'good' : 'bad'}"><div class="lbl">${hl(b.label)}</div><div class="num">${hl(b.num)}</div>${b.sub ? `<div class="sub">${hl(b.sub)}</div>` : ''}</div>`).join('')}</div>`;
@@ -62,7 +83,7 @@ export function cardsHtml(t, base = '/') {
     <span class="dots">${Array.from({ length: N }, (_, k) => `<i class="${k === i - 1 ? 'on' : ''}"></i>`).join('')}</span></div>`;
   const [p1, p2] = t.points;
   return `<!DOCTYPE html><html lang="zh-Hant" data-theme="dark"><head><meta charset="UTF-8"><base href="${esc(base)}">
-  <link rel="stylesheet" href="assets/css/components.css"><style>${CSS}</style></head><body>
+  <link rel="stylesheet" href="assets/css/components.css"><style>${CSS}${t.style === 'whiteboard' ? WB_CSS : ''}</style></head><body${t.style === 'whiteboard' ? ' class="wb">' + WB_SVG : '>'}
   <section class="card">
     <span class="tag">${esc(t.cover.tag)}</span>
     <div class="hook">${hl(t.cover.hook)}</div>

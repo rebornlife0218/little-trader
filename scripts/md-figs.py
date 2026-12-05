@@ -32,6 +32,7 @@ HOST = 'localhost:8799'                              # 只是網址，請求都�
 ORIGIN = f'http://{HOST}'
 # 報告 md(相對 repo 根目錄) → 網頁上的網址
 REPORTS = {
+    'pipeline/etf_premium/reports/premium.md': 'etf/pack/premium',
     'pipeline/index_research/reports/國安基金進場與限空令.md': 'index/crash/nsf',
     'pipeline/index_research/reports/大跌反彈和融資的關係.md': 'index/crash/margin',
     'pipeline/tw_research/reports/rev_pre.md': 'stock/tw-research/rev_pre',
