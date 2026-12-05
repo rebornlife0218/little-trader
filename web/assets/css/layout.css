@@ -133,7 +133,7 @@ footer.copy .foot-src{display:inline-block;margin-top:6px;font-size:11px;color:v
 .side-collapsed .side-title > span:first-child::before{display:none;}
 
 /* ==================== 側欄：白板手繪風(配色、楷書與手畫框線同首頁的 .home-wb，見 components.css) ====================
-   側欄是一塊直立的小白板：點格底、右邊是鋁框；區塊名稱與連結用楷書；滑過畫螢光筆、目前頁面再加區塊色的手畫框
+   側欄是一塊直立的小白板：素面底、右邊是鋁框；區塊名稱與連結用楷書(區塊名稱比底下的子主題大一號、加粗)；滑過畫該區塊主題色的螢光筆、目前頁面再加區塊色的手畫框
    (濾鏡 #wbRoughSide 定義在 index.html 的側欄裡，套在 ::before，文字不受影響)。暗色主題是深色玻璃白板；文字對比同首頁 ≥ 4.5:1 */
 .sidebar{
   --wb-board:#161B23; --wb-frame:#3A4152; --wb-frame2:#566074; --wb-ink:#E7EAEE; --wb-dim:#A9B1BE; --wb-line:#4F5868; --wb-hl:rgba(253,224,71,.26);
@@ -141,8 +141,6 @@ footer.copy .foot-src{display:inline-block;margin-top:6px;font-size:11px;color:v
   --wb-hand:255px 14px 225px 14px / 14px 225px 14px 255px;
   --text:var(--wb-ink); --dim:var(--wb-dim); --mute:var(--wb-dim); --border:var(--wb-line); --panel2:color-mix(in srgb, var(--wb-ink) 7%, transparent);
   background-color:var(--wb-board);
-  background-image:radial-gradient(color-mix(in srgb, var(--wb-line) 55%, transparent) 1px, transparent 1.3px);
-  background-size:22px 22px;
   border-right:0;padding-right:20px;
   box-shadow:inset -8px 0 0 var(--wb-frame), inset -10px 0 0 var(--wb-frame2);
 }
@@ -152,13 +150,14 @@ footer.copy .foot-src{display:inline-block;margin-top:6px;font-size:11px;color:v
 .side-foot{border-top:1.5px dashed var(--wb-line);}
 .brand .tagline, .side-title, .side-sub, .side-link, .theme-toggle span, .acct-link{font-family:var(--wb-font);font-weight:400;}
 .brand .tagline{font-size:12px;}
-.side-title{font-size:16.5px;letter-spacing:.5px;}
-.side-title:hover{background:transparent;}
+.side-title{font-size:17.5px;font-weight:700;letter-spacing:.5px;}
+.side-group{--wb-sec-hl:color-mix(in srgb, var(--sec) 32%, transparent);}   /* 滑過時的螢光筆：該區塊的主題色(--sec 由 data-sec 決定，所以定義在 .side-group) */
+.side-title:hover{background:linear-gradient(transparent 55%, var(--wb-sec-hl) 55%, var(--wb-sec-hl) 92%, transparent 92%);border-radius:var(--wb-hand);}
 .side-title > span:first-child::before{width:9px;height:9px;border-radius:60% 40% 55% 45% / 45% 60% 40% 55%;}
 .side-sub{font-size:12.5px;}
 .side-items{border-left:1.5px dashed var(--wb-line);}
 .side-link{position:relative;font-size:14.5px;border-left:0;border-radius:var(--wb-hand);}
-.side-link:hover{background:linear-gradient(transparent 55%, var(--wb-hl) 55%, var(--wb-hl) 92%, transparent 92%);}
+.side-link:hover{background:linear-gradient(transparent 55%, var(--wb-sec-hl) 55%, var(--wb-sec-hl) 92%, transparent 92%);}
 .side-link.active{background:linear-gradient(transparent 50%, var(--wb-hl) 50%, var(--wb-hl) 94%, transparent 94%);}
 .side-link.active::before{content:'';position:absolute;inset:1px 2px;border:2px solid var(--sec);border-radius:var(--wb-hand);filter:url(#wbRoughSide);pointer-events:none;}
 .side-search{background:transparent;border:1.5px solid var(--wb-line);border-radius:var(--wb-hand);}
