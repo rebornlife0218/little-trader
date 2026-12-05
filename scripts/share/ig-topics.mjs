@@ -103,7 +103,7 @@ export const TOPICS = [
     save: '下次 MSCI 調整時\n先拿出來看！', share: '很愛追\nMSCI 題材的朋友', cta: '能不能拿來交易？\n做多、放空都算給你看',
   },
   {
-    key: 'disp', name: '處置股策略', section: '處置股', path: 'stock/disposition/strategy',
+    key: 'disp', name: '處置股策略', section: '台股策略', path: 'stock/tw-strategy/disp',
     cover: { tag: '處置股攻略 · 新制上路後', hook: '**法人**都怎麼玩\n**處置股**？', sub: '不用內線、不用聽消息，\n看投信和融資兩個公開數字就夠了 👀' },
     pain: { title: '股票一被處置，\n你是不是…', items: [['🚨', '以為被**關起來**，\n只能等著跌'], ['🏦', '覺得處置股是\n**法人、主力**的遊戲'], ['🤷', '想上車，\n卻**不知道挑哪一檔**']] },
     points: [
@@ -113,7 +113,7 @@ export const TOPICS = [
     save: '下次看到處置股時\n先拿出來看！', share: '很愛追\n熱門股的朋友', cta: '怎麼挑、何時買賣\n每一筆都免費公開',
   },
   {
-    key: 'disp_kbar', name: '處置期間的 K 棒', section: '處置股', path: 'stock/disposition/kbar',
+    key: 'disp_kbar', name: '處置期間的 K 棒', section: '台股策略', path: 'stock/tw-strategy/disp-kbar',
     cover: { tag: '處置股 · 2016 年起 3 千多檔', hook: '股票一被**處置**，\n第一天會**跌**嗎？', sub: '處置新制上路後，\n答案跟以前**不一樣了**' },
     pain: { title: '看到股票被處置，\n你是不是…', items: [['🚨', '覺得被關起來\n**一定會跌**'], ['😰', '處置第一天\n**急著賣掉**'], ['🤔', '出關了，\n是不是**又可以追**？']] },
     points: [

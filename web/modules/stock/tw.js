@@ -1,5 +1,3 @@
-/* 股票 · 台股(建置中的頁面只需 name + desc，完成後補上 mount 即可；處置股在 disposition.js、策略在 tw-strategy.js) */
-LT.register({
-  section: 'stock', group: '台股', key: 'daytrade-overnight', name: '隔日沖',
-  desc: '今日買進、隔日賣出的短線交易：隔日沖券商分點進出與個股隔日表現。',
-});
+/* 股票 · 台股：舊網址轉址。隔日沖已搬到台股策略目錄頁的「隔日沖」分組(tw-strategy.js)，舊網址 stock/daytrade-overnight 轉到策略頁 */
+LT.register({ section: 'stock', key: 'daytrade-overnight', name: '隔日沖', hidden: true, redirect: true,
+  mount() { LT.go('stock/tw-strategy', { replace: true }); } });

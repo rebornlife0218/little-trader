@@ -1,4 +1,5 @@
 /* 首頁：網站介紹＋加權指數近 60 日迷你 K 線、近期更新、各區塊入口(依區塊主題色與圖樣)、研究重點(各研究與策略的先講結論)
+   白板手繪風(components.css 的 .home-wb)：整頁是一塊白板，框線用 SVG 濾鏡 #wbRough 畫出手畫的抖動，手寫箭頭、星號等塗鴉都是 aria-hidden 的裝飾
    K 線資料是公開的 indices 資料集；最新研究取自已載入的目錄頁(LT.catalog)項目的 summary(所有區塊都公開；沒有任何研究時才顯示登入提示) */
 (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -10,6 +11,14 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   };
   const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  // 白板塗鴉(裝飾，aria-hidden)：手畫的抖動濾鏡、箭頭、星號、底線；線條顏色跟著 currentColor
+  const WB_FILTER = '<svg class="wb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="wbRough"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>';
+  const DOODLE = {
+    arrow: '<svg viewBox="0 0 96 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c18-6 44-4 62 10 6 5 11 11 14 18"/><path d="M68 30l12 7 3-14"/></svg>',
+    star: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l3 7.6 8 .6-6.2 5.2 2 7.8L14 20l-6.8 4.2 2-7.8L3 11.2l8-.6z"/></svg>',
+    line: '<svg viewBox="0 0 220 14" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 9c40-6 80-7 120-4s66 3 94-2"/></svg>',
+  };
+  const doodle = (k, cls) => `<span class="wb-doodle ${cls}" aria-hidden="true">${DOODLE[k]}</span>`;
   const INTRO = [
     ['eye', '用法人的眼睛看市場，用白話的語言聊發現。'],
     ['ban', '不報明牌，只拆市場的真相。'],
@@ -31,7 +40,7 @@
     ['11/02', 'index', '大盤漲跌分析', '新研究「台美股關係」', '那斯達克大漲或大跌，隔天台股平均跳空多少、最後收紅還是收黑。', 'index/crash/twus', '看研究'],
     ['10/31', 'index', '大盤漲跌分析', '「均線的支撐與壓力」改版', '「初次」跌破、突破改用均線天數的一半來判斷，新增 2 日內站回、跌回均線，以及紅K／黑K的 20 日內最大續跌、續漲。', 'index/crash/myth', '看分析'],
     ['10/30', 'stock', '台股研究', '新研究「跳空與隔夜報酬」', '開盤跳空越大，收盤買、隔天賣就越賺嗎？關鍵其實是收盤有沒有鎖漲跌停。', 'stock/tw-research/gap', '看研究'],
-    ['10/30', 'stock', '處置股', '新研究「處置期間的 K 棒」', '處置股在處置前後收紅 K 還是黑 K，新制上路前後差很多。', 'stock/disposition/kbar', '看研究'],
+    ['10/30', 'stock', '處置股', '新研究「處置期間的 K 棒」', '處置股在處置前後收紅 K 還是黑 K，新制上路前後差很多。', 'stock/tw-strategy/disp-kbar', '看研究'],
     ['10/27', 'etf', 'ETF 研究', '「A 系列 ETF 跟單」報告更新', '新增「跟著 ETF 分批賣」和「一次全賣」的比較，表格改得在手機上也好讀。', 'etf/research/etf_follow', '看報告'],
     ['10/26', 'stock', '台股策略', '新策略「老闆回頭發動了」', '做多策略，附完整回測與最近的進出場明細。', 'stock/tw-strategy/boss', '看策略'],
     ['10/26', 'stock', '台股策略', '新策略「月營收年增率長期以來第一次破 20%」', '營收突然轉強的公司，之後股價怎麼走。', 'stock/tw-strategy/rev20', '看策略'],
@@ -45,7 +54,7 @@
     });
     const more = rows.length - NEWS_SHOW;
     return `<section class="home-news">
-      <h2 class="home-h2">近期更新</h2>
+      <h2 class="home-h2">近期更新${doodle('star', 'wb-star')}</h2>
       <ul class="home-news-list">${rows.join('')}</ul>
       ${more > 0 ? `<button type="button" class="news-toggle" aria-expanded="false" data-more="${more}">看更早的更新(${more})</button>` : ''}
     </section>`;
@@ -97,14 +106,17 @@
         ? `<a href="${p.href}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`
         : `<a href="${p.section}/${p.key}">${esc(p.name)}${p.mount ? '' : '<span class="soon-tag">建置中</span>'}</a>`;
       const studies = latest();
-      el.innerHTML = `
+      el.innerHTML = `<div class="home-wb">${WB_FILTER}
         <section class="home-hero">
           <div>
             <div class="home-brand"><img src="assets/img/logo.svg" alt="">
-              <div><h1>Little <span>Trader</span></h1><p>小交易員的研究室</p></div></div>
+              <div><h1>Little <span>Trader</span>${doodle('line', 'wb-under')}</h1><p>小交易員的研究室</p></div></div>
             <ul class="home-intro">${INTRO.map(([k, t]) => `<li>${icon(k)}<span>${t}</span></li>`).join('')}</ul>
           </div>
-          <div class="home-mkt" id="homeMkt"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>
+          <div class="home-mkt-col">
+            <div class="wb-note" aria-hidden="true"><span>今天的大盤</span>${DOODLE.arrow}</div>
+            <div class="home-mkt" id="homeMkt"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>
+          </div>
         </section>
 
         ${news()}
@@ -116,8 +128,8 @@
             const body = LT.locked(sec.key)
               ? `<div class="home-links">${LT.loginButton('登入 Google 看更多')}</div>`
               : `<div class="home-links">${LT.groupPages(list).map(([g, ps]) => (g ? `<span class="home-sub">${esc(g)}</span>` : '') + ps.map(link).join('')).join('') || '<span class="mute">建置中</span>'}</div>`;
-            return `<section class="home-sec" data-sec="${sec.key}">
-              <h2>${esc(sec.name)}${LT.locked(sec.key) ? ' <span class="lock-tag">🔒 需要登入</span>' : ''}</h2>
+            return `<section class="home-sec" data-sec="${sec.key}"><span class="wb-pin" aria-hidden="true"></span>
+              <h2>${esc(sec.name)}${LT.locked(sec.key) ? ' <span class="lock-tag">需要登入</span>' : ''}</h2>
               <p>${esc(sec.desc || '')}</p>
               ${body}
             </section>`;
@@ -129,7 +141,7 @@
           ${studies.length
             ? `<div class="cat-grid is-list">${studies.map(s => `<a class="cat-row" href="${s.href}" data-sec="${s.sec}"><b>${esc(s.name)}</b><span>${esc(s.summary)}</span><em>${esc(s.page)}</em></a>`).join('')}</div>`
             : `<div class="home-lock"><span>ETF、股票的研究與策略，登入 Google 就能看每份研究的結論。</span>${LT.loginButton('用 Google 登入')}</div>`}
-        </section>`;
+        </section></div>`;
       const tg = el.querySelector('.news-toggle');
       if (tg) tg.addEventListener('click', () => {
         const open = tg.closest('.home-news').classList.toggle('open');

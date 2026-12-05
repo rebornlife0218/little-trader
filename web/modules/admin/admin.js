@@ -13,6 +13,9 @@
         頁面註冊時的 topics(分頁、指數、章節…；名稱和頁面裡 LT.view 記錄的一樣)
      2. 再把瀏覽次數填進去；結構裡找不到的紀錄(改版前的舊頁面或舊名稱)另外列在「舊版紀錄」
      區塊、頁面是「換頁」的次數；細項是切換到那個畫面的次數，上層 = 底下所有細項的加總；同一層依瀏覽次數排序 */
+  // 搬到別的頁面裡的舊頁面(區塊/頁面 → 新的 [頁面, 分組])：舊的瀏覽紀錄併到新位置，不列成舊版紀錄
+  //   2026/12 處置股從股票 › 台股的獨立頁面搬進台股策略的「處置股」分組(項目名稱沒變)
+  const MOVED = { 'stock/disposition': ['tw-strategy', '處置股'] };
   function topicTree(S) {
     const ZERO = { n: 0, people: 0, member: 0, guest: 0 };
     const mk = (name, known) => ({ name, known, r: null, kids: new Map() });
@@ -45,12 +48,17 @@
       });
     });
     at(['home'], '首頁', true);
-    // 2. 填入瀏覽次數
-    S.sections.forEach(r => { at([r.section], secName(r.section), false).r = r; });
-    S.pages.forEach(r => { at([r.section, r.page], r.title || r.page, false).r = r; });
+    // 2. 填入瀏覽次數；搬家的頁面(MOVED)舊紀錄併到新位置，同一個節點有多筆紀錄時相加(人數可能重複計算)
+    const put = (path, name, r) => {
+      const nd = at(path, name, false);
+      if (!nd.r) nd.r = { ...r };
+      else ['n', 'people', 'member', 'guest', 'locked'].forEach(k => { nd.r[k] = (nd.r[k] || 0) + (r[k] || 0); });
+    };
+    S.sections.forEach(r => put([r.section], secName(r.section), r));
+    S.pages.forEach(r => { const m = MOVED[`${r.section}/${r.page}`]; put(m ? [r.section, ...m] : [r.section, r.page], m ? m[m.length - 1] : r.title || r.page, r); });
     S.levels.forEach((rows, d) => rows.forEach(r => {
-      const labels = ['l1', 'l2', 'l3'].slice(0, d + 1).map(k => r[k]);
-      at([r.section, r.page, ...labels], labels[d], false).r = r;
+      const labels = ['l1', 'l2', 'l3'].slice(0, d + 1).map(k => r[k]), m = MOVED[`${r.section}/${r.page}`];
+      put([r.section, ...(m || [r.page]), ...labels], labels[d], r);
     }));
     // 輸出：已知的依次數排序；舊版紀錄(結構裡沒有的)放在同一層最後
     const cells = r => `<span class="tr-n">${n0(r.n)}</span><span class="tr-p">${n0(r.people)}</span><span class="tr-m">${n0(r.member)} / ${n0(r.guest)}</span>`;
@@ -72,7 +80,7 @@
   /* 登入用戶分析：每位會員期間內看了哪些主題(主題 = 頁面 › 最深一層的細項，例如「台股策略 › 月營收年增率…」)，
      以及登入用戶最常看的主題(依人數排序) */
   function memberPanel(S) {
-    const base = r => { const pg = LT.listPages().find(p => p.section === r.section && p.key === r.page);
+    const base = r => { const m = MOVED[`${r.section}/${r.page}`], key = m ? m[0] : r.page, pg = LT.listPages().find(p => p.section === r.section && p.key === key);
       return pg ? (pg.catalog && pg.catalog.title) || pg.name : r.title || r.page; };
     const label = r => [base(r), r.l3 || r.l2 || r.l1].filter(Boolean).join(' › ');
     const per = new Map(), all = new Map();

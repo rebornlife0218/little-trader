@@ -74,8 +74,10 @@ test('研究與策略：需要登入的資料集一律用 LT.loadReport 載入(�
   const cat = (sec, key) => site.pages.find(p => p.section === sec && p.key === key);
   for (const [sec, key] of [['stock', 'tw-strategy'], ['stock', 'tw-research'], ['stock', 'us-strategy'], ['etf', 'research']])
     assert.equal(cat(sec, key).catalog.report, true, `${sec}/${key} 是研究或策略，LT.catalog 要設 report: true`);
-  const disp = cat('stock', 'disposition').catalog.groups.flatMap(g => g.items);
-  for (const k of ['kbar', 'strategy']) assert.equal(disp.find(i => i.key === k).report, true, `處置股 › ${k} 要設 report: true`);
+  const tw = cat('stock', 'tw-strategy').catalog.groups.flatMap(g => g.items);
+  for (const k of ['disp-kbar', 'disp']) assert.equal(tw.find(i => i.key === k).report, true, `台股策略 › 處置股 › ${k} 要設 report: true`);
+  assert.equal(tw.find(i => i.key === 'disp-intro').report, false, '處置股介紹不是研究，report: false');
+  for (const k of ['disposition', 'daytrade-overnight']) assert.ok(cat('stock', k).hidden && cat('stock', k).redirect, `舊網址 stock/${k} 要保留轉址`);
 });
 
 test('精簡版的先講結論：只取報告開頭的 > 引言', async () => {

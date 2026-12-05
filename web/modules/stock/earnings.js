@@ -35,7 +35,7 @@
   const links = r => `<a href="https://earningshub.com/quote/${encodeURIComponent(r.s)}" target="_blank" rel="noopener" title="Earnings Hub">EH</a><a href="https://seekingalpha.com/symbol/${encodeURIComponent(r.s)}/earnings" target="_blank" rel="noopener" title="Seeking Alpha">SA</a>`;
 
   LT.register({
-    section: 'stock', group: '美股', key: 'earnings', name: '財報',
+    section: 'stock', group: '美股', key: 'earnings', name: '財報行事曆',
     async mount(el, ctx) {
       el.innerHTML = `<div class="panel"><div class="empty"><p>正在載入財報行事曆…</p></div></div>`;
       let meta, data;
@@ -47,7 +47,7 @@
       let week = 'this', minCap = 1e10, query = '';
       el.innerHTML = `
         <header class="top"><div>
-          <h1>美股財報</h1>
+          <h1>美股財報行事曆</h1>
           <p>上週、本週、下週的財報行事曆：盤前或盤後公布、市場預估與實際 EPS</p>
           ${LT.sourceLine(meta)}
         </div></header>

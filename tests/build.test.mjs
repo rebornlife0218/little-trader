@@ -47,7 +47,7 @@ test('各頁面的 HTML：標題、說明、分享預覽換成這一頁的', () 
   assert.match(h, /<base href="\/">/);
   for (const p of ['index/crash', 'stock/tw-strategy/lowvol', 'etf/research/lsi']) assert.ok(existsSync(join(site, p + '.html')), p);
   const map = read(join(site, 'sitemap.xml'));
-  for (const p of ['etf/pack/intro', 'stock/disposition/strategy']) assert.ok(map.includes(`<loc>https://little-trader.pages.dev/${p}</loc>`), p);
+  for (const p of ['etf/pack/intro', 'stock/tw-strategy/disp']) assert.ok(map.includes(`<loc>https://little-trader.pages.dev/${p}</loc>`), p);
   assert.ok(!map.includes('<loc>https://little-trader.pages.dev/etf/intro</loc>'), '舊網址(轉址頁)不列在 sitemap');
 });
 

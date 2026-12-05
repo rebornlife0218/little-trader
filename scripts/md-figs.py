@@ -42,14 +42,14 @@ REPORTS = {
     'pipeline/tw_gap/reports/gap.md': 'stock/tw-research/gap',
     'pipeline/tw_dip/reports/dip.md': 'stock/tw-research/dip',
     'pipeline/tw_msci/reports/msci.md': 'stock/tw-research/msci',
-    'pipeline/tw_research/reports/disp_kbar.md': 'stock/disposition/kbar',
-    'pipeline/tw_research/reports/disp.md': 'stock/disposition/strategy',
+    'pipeline/tw_research/reports/disp_kbar.md': 'stock/tw-strategy/disp-kbar',
+    'pipeline/tw_research/reports/disp.md': 'stock/tw-strategy/disp',
     'pipeline/etf_research/reports/etf_follow.md': 'etf/research/etf_follow',
     'pipeline/topics/reports/nsf10.md': 'other/topics/nsf10',
     'pipeline/topics_static/reports/whosold.md': 'other/topics/whosold',
     'pipeline/topics_static/reports/fcn.md': 'other/topics/fcn',
 }
-LOCKED = {'stock/disposition/strategy': 'disp'}      # 完整報告要密碼的研究：網址 → RESEARCH_PASSWORDS 的鍵
+LOCKED = {'stock/tw-strategy/disp': 'disp'}      # 完整報告要密碼的研究：網址 → RESEARCH_PASSWORDS 的鍵
 PW_KEY = 'lt.twPw.'                                  # 網頁存密碼的 sessionStorage 鍵(tw-strategy.js 的 PW_KEY)
 FIG = re.compile(r'^!\[[^\]]*\]\(([^()\s]+\.png)\)[ \t]*$', re.M)
 MEMBER = {'kind': 'member', 'email': None, 'admin': False, 'memberSections': [], 'scripts': [], 'loginReady': False}

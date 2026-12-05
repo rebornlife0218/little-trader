@@ -114,13 +114,21 @@
     ] },
   ];
 
-  // 目錄頁(LT.catalog)：依做多、做空分組的策略卡片，點進去是單一策略(網址 stock/tw-strategy/<策略>)
+  // 目錄頁(LT.catalog)：做多、做空、處置股(disposition.js 的 LTDisp)、隔日沖分組，點進去是單一策略或研究(網址 stock/tw-strategy/<項目>)
+  const D = window.LTDisp;
   LT.catalog({
     section: 'stock', group: '台股', key: 'tw-strategy', name: '策略', title: '台股策略',
-    desc: '依做多、做空分組的策略，一律與買進持有 0050 比較報酬與風險', report: true,
-    groups: SIDES.map(sd => ({ name: sd.name, desc: sd.desc, items: sd.strats.map(f => ({
-      key: f.key, name: f.name, desc: f.desc, summary: f.summary, locked: f.locked, run: f.run, topics: f.topics,
-    })) })),
+    desc: '做多、做空，以及處置股、隔日沖的策略與研究，一律與買進持有 0050 比較報酬與風險', report: true,
+    list: true,   // 條列：處置股介紹不是研究(沒有 summary)，寫 desc
+    groups: [
+      ...SIDES.map(sd => ({ name: sd.name, desc: sd.desc, items: sd.strats.map(f => ({
+        key: f.key, name: f.name, desc: f.desc, summary: f.summary, locked: f.locked, run: f.run, topics: f.topics,
+      })) })),
+      ...(D ? [{ name: D.name, desc: D.desc, items: D.items }] : []),
+      { name: '隔日沖', desc: '今日買進、隔日賣出的短線交易', items: [
+        { key: 'overnight', name: '隔日沖', desc: '隔日沖券商分點進出與個股隔日表現', soon: true },
+      ] },
+    ],
   });
 
   /* ---------- 低波動選股 ---------- */

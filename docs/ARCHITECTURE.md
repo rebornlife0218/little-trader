@@ -17,7 +17,7 @@ web/                                網站(部署時整個資料夾就是網站�
     vendor/                         第三方套件(放在本站以符合 CSP)：marked(Markdown)、KaTeX(公式)
     img/logo.svg                    吉祥物「小K」；img/og.png 是分享到 LINE、FB 時的預覽圖(1200×630)；img/fcn-flow.svg 是近期話題 FCN 上半部的手繪流程圖(研究的 圖/流程.svg)
   modules/
-    home/home.js                    首頁：近期更新、各區塊入口、各資料集更新狀態
+    home/home.js                    首頁(白板手繪風)：近期更新、各區塊入口、研究重點
     indices/core.js … render.js     指數：大盤漲跌分析、K棒型態分析，拆成 7 個檔、共用全域變數(順序不能換，見 index.html)：
                                     core(常數、state、均線、多空定義、大盤漲跌分析參數區在手機版的收合)、patterns(K棒型態偵測)、events(急跌反彈偵測、資料載入)、
                                     kchart(K 線圖，標出畫面中的最高、最低點)、myth(常見迷思)、cycle(週期性分析)、twus(台美股關係；颱風假日期手動維護在 TW_TYPHOON)、render(畫面與註冊)
@@ -33,9 +33,9 @@ web/                                網站(部署時整個資料夾就是網站�
     etf/save.js                     ETF：ETF大禮包 › 怎麼存ETF(常存 ETF 比較、配息課稅試算、0050 vs 勞退基金)
     etf/research.js                 ETF：ETF研究(目錄頁：投資方式、主動式 ETF 分組的研究卡片；A 系列 ETF 跟單用資料集 etf_research，績效統計共用 tw-strategy.js 的 LTTW)
     etf/etf.js                      ETF：ETF大禮包 › 即將發行ETF
-    stock/disposition.js            股票 · 台股：處置股(目錄頁，條列(list: true，同策略頁)：處置股介紹 = 處置條件與處置措施、新制說明、處置期間表現，資料集 disposition；處置期間的 K 棒 = 處置前後五個時點收紅 K / 黑 K 的比例，資料集 tw_research 的 disp_kbar.json，畫面在 LTTWR.dispKbar；處置股策略 = 回測與報告，資料集 tw_research 的 disp.json，畫面在 tw-research.js 的 LTTWR.disp)
-    stock/tw.js                     股票 · 台股：隔日沖(建置中)
-    stock/tw-strategy.js            股票 · 台股：策略回測(目錄頁：做多、做空分組的策略卡片；做多：低波動選股、融資都沒退，算我輸嗎(需要密碼)；做空：大盤跌個股逆勢漲就是欠踹；一律和 0050 比較；資料集 tw_strategy)；績效統計與圖表函式以 window.LTTW 共用給 tw-research.js
+    stock/disposition.js            股票 · 台股 · 策略 › 處置股(台股策略目錄頁的「處置股」分組，項目定義在 window.LTDisp，網址 stock/tw-strategy/disp-intro、disp-kbar、disp；舊網址 stock/disposition/<intro|kbar|strategy> 由隱藏頁面轉址)：處置股介紹 = 處置條件與處置措施、新制說明、處置期間表現，資料集 disposition；處置期間的 K 棒 = 處置前後五個時點收紅 K / 黑 K 的比例，資料集 tw_research 的 disp_kbar.json，畫面在 LTTWR.dispKbar；處置股策略 = 回測與報告，資料集 tw_research 的 disp.json，畫面在 tw-research.js 的 LTTWR.disp)
+    stock/tw.js                     股票 · 台股：舊網址 stock/daytrade-overnight 轉到台股策略(隔日沖已改成策略目錄頁的「隔日沖」分組，建置中)
+    stock/tw-strategy.js            股票 · 台股：策略回測(目錄頁：做多、做空、處置股(disposition.js 的 LTDisp)、隔日沖(建置中)分組；做多：低波動選股、融資都沒退，算我輸嗎(需要密碼)；做空：大盤跌個股逆勢漲就是欠踹；一律和 0050 比較；資料集 tw_strategy)；績效統計與圖表函式以 window.LTTW 共用給 tw-research.js
     stock/tw-research.js            股票 · 台股：其他研究(目錄頁：營收、跳空、因子、事件、機器學習分組的研究卡片；同一系列同一個顏色；回測結果＋報告 Markdown；資料集 tw_research，跳空與隔夜報酬用資料集 tw_gap，大跌後抄底選股用資料集 tw_dip；MSCI 指數調整用資料集 tw_msci；它的近期明細第一列是加權指數同一次訊號、同樣進出場的漲跌(indices/TAIEX.json，不含成本與股息，持有中算到 live_asof))
     stock/earnings.js               股票 · 美股：財報行事曆
     stock/us-strategy.js            股票 · 美股：策略(目錄頁)；S&P500 季度換股策略回測(單一策略頁裡選總覽或單一策略；資料集 sp500)
@@ -270,7 +270,7 @@ sp500 的特殊處理：
 
 ```js
 LT.register({ section: 'etf', key: 'x', name: '外部網站', href: 'https://...' });       // 側欄直接開新分頁
-LT.register({ section: 'stock', key: 'disposition', name: '處置股', desc: '一句話說明' }); // 建置中頁面(沒有 mount)
+LT.register({ section: 'stock', key: 'new-page', name: '新頁面', desc: '一句話說明' }); // 建置中頁面(沒有 mount)
 
 LT.register({
   section: 'stock',            // 區塊 key(app.js 的 SECTIONS)
@@ -318,7 +318,7 @@ LT.register({
 - **區塊內分小組**：註冊頁面時加上 `group: '台股'`，側欄與首頁會顯示小組標題(同組頁面要連續註冊)，例如股票區塊的台股、美股。
 - **區塊主題**：app.js 換頁時設定 `<html data-sec="區塊">`，`components.css` 的「區塊主題」依此給 `--sec`(主題色)與 `--motif`(頁首右側的主題圖樣，SVG 遮罩)；側欄每個區塊也有 `data-sec`。頁面裡要用區塊色時寫 `var(--sec)`。頁首右側有選單等元件時不顯示圖樣。個別頁面可以換圖樣：app.js 也設定 `<html data-page="頁面 key">`，例如財報是行事曆、ETF研究與台股其他研究是研究報告。
 - **無障礙**：次要文字 `--mute` 在暗色、淺色主題對底色與面板都 ≥ 4.5:1(自動測試會檢查)；全站有 `:focus-visible` 焦點框；觸控裝置與手機寬度下，按鈕、連結、輸入框、展開列至少 44px 高；尊重「減少動態效果」。
-- **首頁**(`modules/home/home.js`)：開場是網站介紹(線條小圖示)與加權指數近 60 日迷你 K 線(公開的 indices 資料集)；接著是「近期更新」(`NEWS` 陣列，手動維護：只列新的研究或策略，新的放最上面；預設顯示 3 則，展開後最多 10 則，沒有單一頁面可連的不給連結)；再來是各區塊的入口，套用各自的主題色與圖樣；最後的「研究重點」列出目錄頁項目的 `summary`(所有人都看得到，不公開的策略不列)。
+- **首頁**(`modules/home/home.js`)：白板手繪風(`components.css` 的 `.home-wb`，沿用 IG 白板圖卡的視覺：整頁是一塊有鋁框與點格的白板，標題用系統字型手寫(英數字 Windows 內建的 Ink Free，中文標楷體／楷體，沒有時退回內文字型)、螢光筆畫過；卡片框線用 SVG 濾鏡 `#wbRough` 畫出手畫的抖動、用磁鐵貼著並微微歪斜(手機與減少動態時不歪)；暗色主題是深色玻璃白板；手寫箭頭、星號、底線都是 `aria-hidden` 的裝飾)。開場是網站介紹(線條小圖示)與加權指數近 60 日迷你 K 線(公開的 indices 資料集)；接著是「近期更新」(`NEWS` 陣列，手動維護：只列新的研究或策略，新的放最上面；預設顯示 3 則，展開後最多 10 則，沒有單一頁面可連的不給連結)；再來是各區塊的入口，套用各自的主題色與圖樣；最後的「研究重點」列出目錄頁項目的 `summary`(所有人都看得到，不公開的策略不列)。
 - **策略頁**：低波動選股、事件型策略(tw-strategy.js 的 eventStrat)、S&P500 季度換股也照研究報告的結構(先講結論 → 研究目的 → 資料處理 → 研究方法 → 四、實證結果與分析 → 五、結論；事件型另有六、延伸：最近的訊號)；先講結論與結論由網頁依回測數字產生。章節標題在面板之間用 `<h2 class="sec-h">`。
 - **字型**：用 CSS 變數 `--font-body`(內文，中文優先的 Noto Sans TC)、`--font-display`(標題，Space Grotesk)、`--font-num`(數字)，不要直接寫字型名稱；數字預設等寬(`tabular-nums`)。canvas 圖表的座標字用 IBM Plex Mono。
 - **研究報告**：結構見 CLAUDE.md「研究報告」；報告是 Markdown(資料集的 `report`)時，開頭的 `> ` 引言就是先講結論(樣式 `.doc blockquote`)；直接寫在頁面裡的研究(ARKK、單筆 vs 定期定額)用 `<blockquote>` 與 `<h3 class="md-h2">` 照同樣的結構寫。
