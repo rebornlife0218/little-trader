@@ -683,11 +683,15 @@
   .home-topics-f{position:relative;display:flex;justify-content:flex-end;padding-top:6px;}
   .home-topics-f a{color:var(--sec);text-decoration:none;font-family:var(--wb-font);font-size:15px;}
   .home-topics-f a:hover{text-decoration:underline;text-underline-offset:4px;}
-  .home-mkt-col .home-mkt{margin-top:16px;padding:10px 14px 4px;}
-  .home-mkt-col .home-mkt-h b{font-size:14.5px;}
-  .home-mkt-col .home-mkt-v strong{font-size:22px;}
-  .home-mkt-col .home-mkt-v span{font-size:13px;}
-  .home-mkt-col .home-mkt svg{height:64px;margin-top:4px;}
+  .home-mkt-col .home-mkt{margin-top:14px;padding:7px 12px 2px;}
+  .home-mkt-col .home-mkt-h{margin-bottom:2px;}
+  .home-mkt-col .home-mkt-h b{font-size:13.5px;}
+  .home-mkt-col .home-mkt-h small{font-size:11.5px;}
+  .home-mkt-col .home-mkt-v{gap:8px;}
+  .home-mkt-col .home-mkt-v strong{font-size:19px;}
+  .home-mkt-col .home-mkt-v span{font-size:12.5px;}
+  .home-mkt-col .home-mkt svg{height:42px;margin-top:2px;}
+  .home-mkt-col .home-mkt-f a{font-size:13.5px;}
 
   /* 標題：螢光筆畫過 */
   .home-h2{display:flex;align-items:center;gap:8px;width:fit-content;margin:0 0 14px;padding:0 8px;font-size:24px;line-height:1.35;

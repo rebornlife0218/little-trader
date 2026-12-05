@@ -62,7 +62,7 @@
   }
 
   // 右上角的近期話題：其他 › 近期話題目錄頁的項目，依發布日期取最新 n 則
-  function topics(n = 3) {
+  function topics(n = 4) {
     const P = LT.listPages().find(p => p.section === 'other' && p.key === 'topics' && p.catalog);
     const items = P ? P.catalog.groups.flatMap(g => g.items).filter(it => it.date && !it.soon).sort((a, b) => b.date.localeCompare(a.date)).slice(0, n) : [];
     if (!items.length) return '';
