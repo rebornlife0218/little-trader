@@ -13,11 +13,11 @@ web/                                網站(部署時整個資料夾就是網站�
     js/auth.js                      Google 登入(不用 Firebase SDK)：Google OAuth → Firebase REST → api/session 發 cookie；api/me 取得身分
     js/firebase-config.js           Firebase 與 Google 登入的設定(apiKey、projectId、clientId，都是公開資訊)
     js/chart.js                     共用 SVG 圖表 LTChart.line / LTChart.bars(跟隨主題與寬度、滑鼠提示)
-    css/components.css、layout.css  色彩變數(暗色/淺色)與元件樣式、版型
+    css/components.css、layout.css  色彩變數(暗色/淺色)與元件樣式、版型(側欄是白板手繪風，配色與手畫框線同首頁的 .home-wb；手畫框線的濾鏡 #wbRoughSide 在 index.html 的側欄裡)
     vendor/                         第三方套件(放在本站以符合 CSP)：marked(Markdown)、KaTeX(公式)
     img/logo.svg                    吉祥物「小K」；img/og.png 是分享到 LINE、FB 時的預覽圖(1200×630)；img/fcn-flow.svg 是近期話題 FCN 上半部的手繪流程圖(研究的 圖/流程.svg)
   modules/
-    home/home.js                    首頁(白板手繪風)：近期更新、各區塊入口、研究重點
+    home/home.js                    首頁(白板手繪風)：網站介紹、右上角近期話題與縮小的今天大盤、近期更新、各區塊入口、研究重點
     indices/core.js … render.js     指數：大盤漲跌分析、K棒型態分析，拆成 7 個檔、共用全域變數(順序不能換，見 index.html)：
                                     core(常數、state、均線、多空定義、大盤漲跌分析參數區在手機版的收合)、patterns(K棒型態偵測)、events(急跌反彈偵測、資料載入)、
                                     kchart(K 線圖，標出畫面中的最高、最低點)、myth(常見迷思)、cycle(週期性分析)、twus(台美股關係；颱風假日期手動維護在 TW_TYPHOON)、render(畫面與註冊)
@@ -318,7 +318,7 @@ LT.register({
 - **區塊內分小組**：註冊頁面時加上 `group: '台股'`，側欄與首頁會顯示小組標題(同組頁面要連續註冊)，例如股票區塊的台股、美股。
 - **區塊主題**：app.js 換頁時設定 `<html data-sec="區塊">`，`components.css` 的「區塊主題」依此給 `--sec`(主題色)與 `--motif`(頁首右側的主題圖樣，SVG 遮罩)；側欄每個區塊也有 `data-sec`。頁面裡要用區塊色時寫 `var(--sec)`。頁首右側有選單等元件時不顯示圖樣。個別頁面可以換圖樣：app.js 也設定 `<html data-page="頁面 key">`，例如財報是行事曆、ETF研究與台股其他研究是研究報告。
 - **無障礙**：次要文字 `--mute` 在暗色、淺色主題對底色與面板都 ≥ 4.5:1(自動測試會檢查)；全站有 `:focus-visible` 焦點框；觸控裝置與手機寬度下，按鈕、連結、輸入框、展開列至少 44px 高；尊重「減少動態效果」。
-- **首頁**(`modules/home/home.js`)：白板手繪風(`components.css` 的 `.home-wb`，沿用 IG 白板圖卡的視覺：整頁是一塊有鋁框與點格的白板，標題用系統字型手寫(英數字 Windows 內建的 Ink Free，中文標楷體／楷體，沒有時退回內文字型)、螢光筆畫過；卡片框線用 SVG 濾鏡 `#wbRough` 畫出手畫的抖動、用磁鐵貼著並微微歪斜(手機與減少動態時不歪)；暗色主題是深色玻璃白板；手寫箭頭、星號、底線都是 `aria-hidden` 的裝飾)。開場是網站介紹(線條小圖示)與加權指數近 60 日迷你 K 線(公開的 indices 資料集)；接著是「近期更新」(`NEWS` 陣列，手動維護：只列新的研究或策略，新的放最上面；預設顯示 3 則，展開後最多 10 則，沒有單一頁面可連的不給連結)；再來是各區塊的入口，套用各自的主題色與圖樣；最後的「研究重點」列出目錄頁項目的 `summary`(所有人都看得到，不公開的策略不列)。
+- **首頁**(`modules/home/home.js`)：白板手繪風(`components.css` 的 `.home-wb`，沿用 IG 白板圖卡的視覺：整頁是一塊有鋁框與點格的白板，標題用系統字型手寫(英數字 Windows 內建的 Ink Free，中文標楷體／楷體，沒有時退回內文字型)、螢光筆畫過；卡片框線用 SVG 濾鏡 `#wbRough` 畫出手畫的抖動、用磁鐵貼著並微微歪斜(手機與減少動態時不歪)；暗色主題是深色玻璃白板；手寫箭頭、星號、底線都是 `aria-hidden` 的裝飾)。開場左邊是網站介紹(線條小圖示)，右上角是「近期話題」(其他 › 近期話題目錄頁依發布日期最新 3 則，連到各話題與目錄頁)，下面是縮小的今天大盤(加權指數收盤、漲跌與近 60 日迷你 K 線，公開的 indices 資料集)；接著是「近期更新」(`NEWS` 陣列，手動維護：只列新的研究或策略，新的放最上面；預設顯示 3 則，展開後最多 10 則，沒有單一頁面可連的不給連結)；再來是各區塊的入口，套用各自的主題色與圖樣；最後的「研究重點」列出目錄頁項目的 `summary`(所有人都看得到，不公開的策略不列)。
 - **策略頁**：低波動選股、事件型策略(tw-strategy.js 的 eventStrat)、S&P500 季度換股也照研究報告的結構(先講結論 → 研究目的 → 資料處理 → 研究方法 → 四、實證結果與分析 → 五、結論；事件型另有六、延伸：最近的訊號)；先講結論與結論由網頁依回測數字產生。章節標題在面板之間用 `<h2 class="sec-h">`。
 - **字型**：用 CSS 變數 `--font-body`(內文，中文優先的 Noto Sans TC)、`--font-display`(標題，Space Grotesk)、`--font-num`(數字)，不要直接寫字型名稱；數字預設等寬(`tabular-nums`)。canvas 圖表的座標字用 IBM Plex Mono。
 - **研究報告**：結構見 CLAUDE.md「研究報告」；報告是 Markdown(資料集的 `report`)時，開頭的 `> ` 引言就是先講結論(樣式 `.doc blockquote`)；直接寫在頁面裡的研究(ARKK、單筆 vs 定期定額)用 `<blockquote>` 與 `<h3 class="md-h2">` 照同樣的結構寫。

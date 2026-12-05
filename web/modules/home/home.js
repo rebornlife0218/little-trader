@@ -60,6 +60,15 @@
     </section>`;
   }
 
+  // 右上角的近期話題：其他 › 近期話題目錄頁的項目，依發布日期取最新 n 則
+  function topics(n = 3) {
+    const P = LT.listPages().find(p => p.section === 'other' && p.key === 'topics' && p.catalog);
+    const items = P ? P.catalog.groups.flatMap(g => g.items).filter(it => it.date && !it.soon).sort((a, b) => b.date.localeCompare(a.date)).slice(0, n) : [];
+    if (!items.length) return '';
+    return `<div class="home-topics" data-sec="other">${items.map(it => `<a href="other/topics/${encodeURIComponent(it.key)}"><time>${esc(it.date.slice(5).replace('-', '/'))}</time><b>${esc(it.name)}</b></a>`).join('')}
+      <div class="home-topics-f"><a href="other/topics">看全部近期話題</a></div></div>`;
+  }
+
   // 加權指數近 n 日的迷你 K 線(SVG；紅漲綠跌，顏色用 CSS 變數，主題切換不用重畫)
   function miniK(T, n = 60) {
     const i0 = Math.max(0, T.d.length - n), W = 600, H = 150, pad = 4;
@@ -78,7 +87,7 @@
       if (!ctx.alive()) return;
       const n = T.c.length, c = T.c[n - 1], p = T.c[n - 2], ch = c / p - 1;
       box.innerHTML = `
-        <div class="home-mkt-h"><b>加權指數 · 近 60 個交易日</b><small>${esc(T.d[n - 1])}</small></div>
+        <div class="home-mkt-h"><b>今天的大盤 · 加權指數</b><small>${esc(T.d[n - 1])}</small></div>
         <div class="home-mkt-v"><strong>${Math.round(c).toLocaleString()}</strong>
           <span class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${Math.round(c - p).toLocaleString()}(${ch >= 0 ? '+' : ''}${(ch * 100).toFixed(2)}%)</span></div>
         ${miniK(T)}
@@ -114,7 +123,8 @@
             <ul class="home-intro">${INTRO.map(([k, t]) => `<li>${icon(k)}<span>${t}</span></li>`).join('')}</ul>
           </div>
           <div class="home-mkt-col">
-            <div class="wb-note" aria-hidden="true"><span>今天的大盤</span>${DOODLE.arrow}</div>
+            <div class="wb-note" aria-hidden="true"><span>近期話題</span>${DOODLE.arrow}</div>
+            ${topics()}
             <div class="home-mkt" id="homeMkt"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>
           </div>
         </section>

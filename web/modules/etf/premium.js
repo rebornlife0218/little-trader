@@ -6,7 +6,7 @@
   const PRE = 'var(--amber)', DIS = 'var(--sec)';               // 溢價(正) / 折價(負)、國內股票 / 其他
   const pc = (v, n = 2) => (v > 0 ? '+' : '') + v.toFixed(n) + '%';
   const sign = v => v >= 0 ? PRE : DIS;
-  const ARB_IMG = '<img src="assets/img/etf-premium-arbitrage.png" alt="自營商怎麼把價格拉回淨值：溢價時申購 ETF 在市場賣出，折價時在市場買進 ETF 交給投信買回，各賺約 2 元" style="display:block;width:100%;height:auto;border-radius:8px;">';
+  const ARB_IMG = '<img src="assets/img/etf-premium-arbitrage.png" alt="自營商怎麼把價格拉回淨值：溢價時申購 ETF 在市場賣出，折價時在市場買進 ETF 交給投信贖回，各賺約 2 元" style="display:block;width:100%;height:auto;border-radius:8px;">';
   const SHORT = { '槓桿反向、期貨': '槓反、期貨', 國內主題型: '國內主題', 國內市值型: '國內市值', 國內主動式: '國內主動' };
 
   // 報告(Markdown)：同 ETF研究(research.js)，## → h3、### → h4；圖片換成依 JSON 畫的圖
@@ -80,7 +80,7 @@
       el.innerHTML = `
         ${LT.brief({ hero: !full && B.hero ? md(B.hero) : '', chart: full ? '' : 'epBrief', items: [
           ['折溢價是什麼', 'ETF 有兩個價格：淨值是手上資產實際值多少錢，市價是你在交易所買賣的價格。市價比淨值高叫溢價(買貴了)，比淨值低叫折價。'],
-          ['誰把價格拉回來', '價格偏離淨值時，自營商可以向投信申購或買回 ETF 賺價差，一直這樣做，價格就被拉回淨值附近。'],
+          ['誰把價格拉回來', '價格偏離淨值時，自營商可以向投信申購或贖回 ETF 賺價差，一直這樣做，價格就被拉回淨值附近。'],
           ['怎麼看', '用每天的收盤價和淨值比較，看哪些 ETF、哪些時候比較容易偏離。'],
           ['期間', `${B.start.slice(0, 7).replace('-', '/')}～${B.asof.slice(0, 7).replace('-', '/')}，${B.n_etf} 檔 ETF(含已下市)。`]] })}
         ${full ? `<div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>` : LT.reportLock()}`;
