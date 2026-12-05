@@ -620,7 +620,7 @@
   @media (prefers-reduced-motion: reduce){ *, *::before, *::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;} }
 
   /* ==================== 首頁(modules/home/home.js)：白板手繪風 ====================
-     整頁是一塊白板(.home-wb)：鋁框、淡淡的點格、楷書標題、白板筆配色、螢光筆重點；卡片框線用 SVG 濾鏡 #wbRough 畫出手畫的抖動(套在 ::before，文字維持清楚)，
+     整頁是一塊白板(.home-wb)：鋁框、素面底、楷書標題、白板筆配色、螢光筆重點；卡片框線用 SVG 濾鏡 #wbRough 畫出手畫的抖動(套在 ::before，文字維持清楚)，
      小元件用不規則圓角模擬手畫。暗色主題是深色玻璃白板(淺色字像粉筆)。區塊色一律 var(--sec)；所有文字對比 ≥ 4.5:1(兩種主題)；
      塗鴉(箭頭、星號、底線、磁鐵)都是 aria-hidden 的裝飾。楷書用系統字型(英數字先用 Windows 內建手寫字 Ink Free，中文用 Windows 標楷體、Mac 楷體)，沒有時退回內文字型 */
   .home-wb{
@@ -631,8 +631,6 @@
     --text:var(--wb-ink); --dim:var(--wb-dim); --mute:var(--wb-dim); --border:var(--wb-line); --panel:var(--wb-board); --panel2:var(--wb-board);
     position:relative; padding:36px 38px 44px; border-radius:16px; color:var(--wb-ink);
     background-color:var(--wb-board);
-    background-image:radial-gradient(color-mix(in srgb, var(--wb-line) 55%, transparent) 1px, transparent 1.3px);
-    background-size:24px 24px;
     box-shadow:inset 0 0 0 10px var(--wb-frame), inset 0 0 0 12px var(--wb-frame2), inset 0 14px 18px -10px var(--wb-shadow), 0 20px 40px -30px var(--shadow);
   }
   :root[data-theme="light"] .home-wb{
