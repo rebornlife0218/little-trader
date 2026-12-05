@@ -1,0 +1,13 @@
+{
+  "dataset": "tw_dip",
+  "updated_at": "2026-12-05 14:26",
+  "version": "202612051426",
+  "timezone": "Asia/Taipei",
+  "source": {
+    "name": "台股日資料與月營收(本機計算)",
+    "url": ""
+  },
+  "schedule": "研究不定期更新，近期明細的報酬每天更新",
+  "asof": "2026-11-27",
+  "live_asof": "2026-12-04"
+}

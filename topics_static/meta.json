@@ -1,0 +1,12 @@
+{
+  "dataset": "topics_static",
+  "updated_at": "2026-12-02 17:13",
+  "version": "202612021713",
+  "timezone": "Asia/Taipei",
+  "source": {
+    "name": "近期話題的研究報告(repo 內已算好的資料)",
+    "url": ""
+  },
+  "schedule": "不定期(手動)",
+  "asof": "2026-12-01"
+}

@@ -1,0 +1,12 @@
+{
+  "dataset": "etf_premium",
+  "updated_at": "2026-12-05 15:49",
+  "version": "202612051549",
+  "timezone": "Asia/Taipei",
+  "source": {
+    "name": "ETF 淨值與折溢價、除權除息、加權指數與 S&P 500(本機計算)",
+    "url": ""
+  },
+  "schedule": "不定期(手動)",
+  "asof": "2026-12-04"
+}
