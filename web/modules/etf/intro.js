@@ -73,11 +73,11 @@
             <h3>被動型 ETF 怎麼追蹤指數</h3>
             <p>被動型 ETF 的目標是讓報酬盡量貼近指數，常見的做法有三種：</p>
             <div class="tablewrap"><table class="stattable pk-kind">
-              <thead><tr><th>方法</th><th>做法</th><th>適用</th><th>優缺點</th></tr></thead>
+              <thead><tr><th>方法</th><th>做法</th><th>適用</th><th>例子</th><th>優缺點</th></tr></thead>
               <tbody>
-                <tr><td>完全複製法</td><td style="text-align:left">依指數權重買進<b>全部</b>成分股</td><td style="text-align:left">成分股少、流動性好的指數，例如 0050 追蹤的臺灣 50 指數</td><td style="text-align:left">追蹤誤差最小、最透明；成分股很多或流動性差時成本高</td></tr>
-                <tr><td>抽樣(最佳化)複製法</td><td style="text-align:left">只買具代表性的<b>部分</b>成分，讓產業、市值、存續期間等特徵與指數相近</td><td style="text-align:left">成分數量很多的指數，例如全球股票、債券指數</td><td style="text-align:left">交易成本較低；與指數的差距較大</td></tr>
-                <tr><td>合成複製法</td><td style="text-align:left">用<b>期貨</b>或交換契約取得指數報酬，不直接持有成分</td><td style="text-align:left">期貨 ETF(商品、指數期貨)、槓桿與反向 ETF</td><td style="text-align:left">可以做到槓桿、反向或投資商品；有期貨轉倉成本、交易對手風險，期貨價格與現貨會有價差</td></tr>
+                <tr><td>完全複製法</td><td style="text-align:left">依指數權重買進<b>全部</b>成分股</td><td style="text-align:left">成分股少、流動性好的指數，例如臺灣 50 指數</td><td class="pk-ex">0050 元大台灣50：照指數權重持有全部 50 檔成分股</td><td style="text-align:left">追蹤誤差最小、最透明；成分股很多或流動性差時成本高</td></tr>
+                <tr><td>抽樣(最佳化)複製法</td><td style="text-align:left">只買具代表性的<b>部分</b>成分，讓產業、市值、存續期間等特徵與指數相近</td><td style="text-align:left">成分數量很多的指數，例如全球股票、債券指數</td><td class="pk-ex">00720B 元大投資級公司債：指數有上千檔公司債，只挑部分債券，讓存續期間、信用評等、產業接近指數</td><td style="text-align:left">交易成本較低；與指數的差距較大</td></tr>
+                <tr><td>合成複製法</td><td style="text-align:left">用<b>期貨</b>或交換契約取得指數報酬，不直接持有成分</td><td style="text-align:left">期貨 ETF(商品、指數期貨)、槓桿與反向 ETF</td><td class="pk-ex">00635U 元大S&amp;P黃金：不買實體黃金，持有黃金期貨追蹤 S&amp;P GSCI 黃金指數</td><td style="text-align:left">可以做到槓桿、反向或投資商品；有期貨轉倉成本、交易對手風險，期貨價格與現貨會有價差</td></tr>
               </tbody>
             </table></div>
             <ul>
