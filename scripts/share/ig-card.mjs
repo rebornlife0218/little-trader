@@ -52,7 +52,7 @@ const WB_CSS = `
   .wb .card{background:#fff;font-family:'DFKai-SB','標楷體','KaiTi','Microsoft JhengHei',serif;box-shadow:inset 0 0 0 24px #c9ced6, inset 0 0 0 28px #aab1bb;}
   .wb .hook,.wb .h,.wb .q,.wb .cta .big,.wb .vs .num,.wb .bar .lbl b{font-weight:400;}
   .wb em{color:#dc2626;background:linear-gradient(transparent 60%, rgba(253,224,71,.8) 60%);padding:0 4px;}
-  .wb .tag{background:none;color:var(--blue);position:relative;font-weight:400;}
+  .wb .tag{background:none;color:var(--blue);position:relative;font-weight:400;font-family:inherit;}
   .wb .tag::before,.wb .step::before,.wb .vs .box::before,.wb .cta::before,.wb .bar .track::before{content:'';position:absolute;inset:0;border:4px solid currentColor;border-radius:inherit;filter:url(#wbRough);pointer-events:none;}
   .wb .step,.wb .vs .box,.wb .cta{position:relative;border:none;background:#fff;color:var(--text);}
   .wb .step .n{background:rgba(253,224,71,.85);color:#111;font-weight:400;}
