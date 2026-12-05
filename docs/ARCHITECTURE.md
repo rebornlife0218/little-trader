@@ -15,7 +15,7 @@ web/                                網站(部署時整個資料夾就是網站�
     js/chart.js                     共用 SVG 圖表 LTChart.line / LTChart.bars(跟隨主題與寬度、滑鼠提示)
     css/components.css、layout.css  色彩變數(暗色/淺色)與元件樣式、版型(側欄是白板手繪風，配色與手畫框線同首頁的 .home-wb；手畫框線的濾鏡 #wbRoughSide 在 index.html 的側欄裡)
     vendor/                         第三方套件(放在本站以符合 CSP)：marked(Markdown)、KaTeX(公式)
-    img/logo.svg                    吉祥物「小K」；img/og.png 是分享到 LINE、FB 時的預覽圖(1200×630)；img/fcn-flow.svg 是近期話題 FCN 上半部的手繪流程圖(研究的 圖/流程.svg)
+    img/logo.svg                    吉祥物「小K」；img/og.png 是分享到 LINE、FB 時的預覽圖(1200×630)；img/fcn-flow.svg 是近期話題 FCN 上半部的手繪流程圖(研究的 圖/流程.svg)；img/us23h-hours.svg 是近期話題「美股 23 小時交易」的時段對照圖(scripts/figs/us23h-hours.py 產生，寫文章時參考的報導在 scripts/figs/us23h-參考資料.md)
   modules/
     home/home.js                    首頁(白板手繪風)：網站介紹、右上角近期話題與縮小的今天大盤、近期更新、各區塊入口、研究重點
     indices/core.js … render.js     指數：大盤漲跌分析、K棒型態分析，拆成 7 個檔、共用全域變數(順序不能換，見 index.html)：
@@ -48,8 +48,9 @@ web/                                網站(部署時整個資料夾就是網站�
     stats/basic.js                  初級統計學(章節設定、互動模擬、台股實例；內容在 content/)
     stats/stats.js                  計量(建置中)
     other/other.js                  好用推薦(依 CATS 分類：新聞與行事曆、研究與分析、工具與追蹤)
-    other/topics.js                 近期話題(目錄頁 LT.catalog，網址 other/topics/<話題>；要在 other.js 後面載入；跟上時事的金融知識，依發布時間排序、新的在前，TOPICS 的 date 是上架日期)：國安基金第 10 次護盤買了什麼(nsf10，研究報告，上半部公開、完整報告要登入；資料集 topics 的 nsf10.json)；2026/11 台股暴跌，到底誰在賣？(whosold，研究報告，上半部是三週各買賣方的推估實際買賣超；資料集 topics_static 的 whosold.json，報告裡的圖依 JSON 重畫)；銀行熱賣的 FCN 是什麼？高配息背後的風險(fcn，研究報告，上半部是 FCN 白話介紹與手繪流程圖 assets/img/fcn-flow.svg；資料集 topics_static 的 fcn.json，報告裡的圖依 JSON 重畫)
+    other/topics.js                 近期話題(目錄頁 LT.catalog，網址 other/topics/<話題>；要在 other.js 後面載入；跟上時事的金融知識，依發布時間排序、新的在前，TOPICS 的 date 是上架日期)：國安基金第 10 次護盤買了什麼(nsf10，研究報告，上半部公開、完整報告要登入；資料集 topics 的 nsf10.json)；2026/11 台股暴跌，到底誰在賣？(whosold，研究報告，上半部是三週各買賣方的推估實際買賣超；資料集 topics_static 的 whosold.json，報告裡的圖依 JSON 重畫)；銀行熱賣的 FCN 是什麼？高配息背後的風險(fcn，研究報告，上半部是 FCN 白話介紹與手繪流程圖 assets/img/fcn-flow.svg；資料集 topics_static 的 fcn.json，報告裡的圖依 JSON 重畫)；美股 23 小時交易，對我們有什麼影響？(us23h，白話文章 article: true，不是研究報告，整篇公開、不用登入：文章是公開的 web/content/topics/us23h.md，網頁 fetch 直接讀；開頭的 > **一分鐘看懂** 放到頁面最上方；時段對照圖 assets/img/us23h-hours.svg)
   content/stats/basic/              統計學各章 Markdown、圖片、產生圖片的 R 程式
+  content/topics/                   近期話題的白話文章 Markdown(公開，網頁 fetch 直接讀；例如 us23h.md)
   data/                             本機執行 pipeline 的輸出(不進版控；正式資料在 data 分支)
 
 pipeline/                           資料抓取，一個資料集一個資料夾，資料夾名稱 = 資料集名稱

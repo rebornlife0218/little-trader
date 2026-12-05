@@ -207,3 +207,19 @@ test('研究報告 md 的圖寫成 <報告>/檔名.png，每份有圖的報告�
     for (const f of figs) assert.match(f, new RegExp(`^${stem}/[^/]+\\.png$`), `${md}：圖片路徑要寫成 ${stem}/檔名.png(${f})`);
   }
 });
+
+test('近期話題的白話文章(article: true)：web/content/topics/<話題>.md 存在、引用的圖片都在，文章不寫資料來源', () => {
+  const ROOT = join(WEB, '..');
+  const topics = site.pages.find(p => p.section === 'other' && p.key === 'topics').catalog.groups.flatMap(g => g.items).filter(it => it.article);
+  assert.ok(topics.length >= 1, '找不到白話文章');
+  for (const it of topics) {
+    const f = join(WEB, 'content', 'topics', `${it.key}.md`);
+    assert.ok(existsSync(f), `${it.key}：缺少 web/content/topics/${it.key}.md`);
+    const md = readFileSync(f, 'utf8');
+    assert.ok(!it.report, `${it.key}：白話文章整篇公開，不設 report`);
+    assert.match(md, /^# .+\r?\n+> \*\*/, `${it.key}：第一行是標題，接著是開頭的 > 引言(放到頁面最上方)`);
+    for (const w of ['證交所', '櫃買中心', '期交所', 'TWSE', 'TPEx', 'http://', 'https://', '撰寫參考'])
+      assert.ok(!md.includes(w), `${it.key}：文章不寫資料來源(${w})`);
+    for (const m of md.matchAll(/!\[[^\]]*\]\(([^()\s]+)\)/g)) assert.ok(existsSync(join(WEB, m[1])), `${it.key}：圖片 ${m[1]} 不存在`);
+  }
+});

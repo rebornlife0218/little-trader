@@ -768,6 +768,12 @@
   .sec-h{margin:30px 0 12px;font-size:17px;color:var(--sec);display:flex;align-items:center;gap:10px;}
   .sec-h::after{content:'';flex:1;height:1px;background:var(--border);}
   .lt-hero{margin-bottom:6px;}
+  /* 近期話題的白話文章(topics.js 的 article)：文章裡的圖片(靜態 SVG)滿版、不超出 */
+  .topic-article img{display:block;width:100%;max-width:900px;height:auto;margin:8px auto 4px;border-radius:8px;}
+  @media (max-width:640px){   /* 手機：圖片保持看得清楚的寬度，在圖片範圍內左右滑動(整頁不橫移) */
+    .topic-article p:has(> img){overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    .topic-article img{width:680px;max-width:none;}
+  }
   /* 研究與策略的精簡版(LT.brief)：先講結論、策略說明、累積報酬圖；淡淡的區塊色與下方的分隔線和完整報告區隔 */
   .lt-brief{padding:18px;border-radius:18px;border:1px solid color-mix(in srgb, var(--sec) 26%, var(--border));
     background:linear-gradient(180deg, color-mix(in srgb, var(--sec) 10%, var(--panel)) 0%, color-mix(in srgb, var(--sec) 4%, var(--panel)) 55%, var(--panel) 100%);

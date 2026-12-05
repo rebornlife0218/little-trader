@@ -7,7 +7,10 @@
      (pipeline/topics_static/update.py，repo 裡已算好的資料與報告，不每天更新)；報告裡的圖依 JSON 重畫(WHOSOLD_FIGS)
    · 銀行熱賣的 FCN 是什麼？高配息背後的風險(other/topics/fcn，上半部是 FCN 白話介紹與手繪流程圖 assets/img/fcn-flow.svg)：資料集 topics_static 的 fcn.json
      (研究資料夾 程式/分析.py 輸出的 網頁.json，不每天更新)；報告裡的圖依 JSON 重畫(FCN_FIGS)
-   上半部(精簡版)公開，下半部(完整報告)要登入(LT.loadReport)
+   · 美股 23 小時交易，對我們有什麼影響？(other/topics/us23h)：給一般投資人看的白話文章，不是研究報告，整篇公開(不分上下半、不用登入)；
+     文章是公開的 web/content/topics/us23h.md(fetch 直接讀，不經過資料集)，開頭的 > **一分鐘看懂** 會放到頁面最上方；
+     時段對照圖是手繪風靜態圖 assets/img/us23h-hours.svg(scripts/figs/us23h-hours.py 產生)
+   研究報告的話題：上半部(精簡版)公開，下半部(完整報告)要登入(LT.loadReport)；白話文章(article: true)整篇公開
    ========================================================================== */
 window.LTTopics = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -237,8 +240,28 @@ window.LTTopics = (() => {
     });
   }
 
+  // 白話文章(整篇公開)：讀 content/topics/<話題>.md，拿掉第一行標題(頁首已有)；圖片直接寫網站上的路徑(例如 assets/img/xxx.svg)
+  async function article(key, el, ctx) {
+    el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
+    let src;
+    try {
+      const r = await fetch(`content/topics/${key}.md`, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      src = await r.text();
+    } catch (e) {
+      if (ctx.alive()) el.innerHTML = `<div class="panel"><p class="mute">文章載入失敗：${esc(e.message)}</p></div>`;
+      return;
+    }
+    if (!ctx.alive()) return;
+    el.innerHTML = `<div class="panel"><div class="doc topic-article">${md(src.replace(/^# .*\r?\n+/, ''))}</div></div>`;
+  }
+
   // 近期話題：依發布時間排序(新的在前)，date 是上架日期
   const TOPICS = [
+    { key: 'us23h', name: '美股 23 小時交易，對我們有什麼影響？', article: true, date: '2026-12-05',
+      desc: '美股多了夜盤，台灣白天也能交易：幾點能買、哪些券商開放、夜盤下單要注意什麼，以及對台灣的美股 ETF、台積電 ADR 與台股的影響',
+      summary: '台灣白天也能買賣美股：複委託白天就能下單，台積電 ADR 和台股同時交易，美股 ETF 的即時淨值更準；但夜盤人少、價差大，只能掛限價單。',
+      run: (el, ctx) => article('us23h', el, ctx) },
     { key: 'fcn', name: '銀行熱賣的 FCN 是什麼？高配息背後的風險', report: true, date: '2026-12-02',
       desc: 'FCN 每月配高利息，代價是股票大跌時被迫用高價接股票：用輝達、台積電的歷史股價模擬，看利息夠不夠補風險',
       summary: '九成賺錢但平均只賺 4.8%，一成賠錢平均賠 17.2%；一直買下去年化 7.7%，不如 SPY 的 12.7%。',
