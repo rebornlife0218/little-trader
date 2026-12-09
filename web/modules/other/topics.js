@@ -10,7 +10,7 @@
    · 美股 23 小時交易，對我們有什麼影響？(other/topics/us23h)：給一般投資人看的白話文章，不是研究報告，整篇公開(不分上下半、不用登入)；
      文章是公開的 web/content/topics/us23h.md(fetch 直接讀，不經過資料集)，開頭的 > **一分鐘看懂** 會放到頁面最上方；
      時段對照圖是手繪風靜態圖 assets/img/us23h-hours.svg(scripts/figs/us23h-hours.py 產生)
-   研究報告的話題：上半部(精簡版)公開，下半部(完整報告)要登入(LT.loadReport)；白話文章(article: true)整篇公開
+   近期話題全部完整公開(不用登入)：研究報告的話題用 LT.loadJSON 載入完整資料，上半部是重點、下半部是研究報告；白話文章(article: true)讀 content/topics/<話題>.md
    ========================================================================== */
 window.LTTopics = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -53,24 +53,23 @@ window.LTTopics = (() => {
 
   async function nsf10(el, ctx) {
     el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
-    let B, full;
+    let B;
     try {
-      ({ data: B, full } = await LT.loadReport('topics', 'nsf10.json'));
+      ({ data: B } = await LT.loadJSON('topics', 'nsf10.json'));
     } catch (e) {
       if (ctx.alive()) el.innerHTML = `<div class="panel"><p class="mute">研究資料尚未產生：${esc(e.message)}</p></div>`;
       return;
     }
     if (!ctx.alive()) return;
     el.innerHTML = `
-      ${LT.brief({ hero: full ? '' : (B.hero ? md(B.hero) : ''), chart: 'nsf10Brief', updated: 'topics', items: [
+      ${LT.brief({ chart: 'nsf10Brief', updated: 'topics', items: [
         ['研究問題', '國安基金決議進場後，哪一天開始真正買進？買了哪些股票、大約多少錢？'],
         ['怎麼看', '國安基金透過八大行庫下單。比較八大行庫每個分點決議前後的買進，找出突然放大的分點與股票。'],
         ['怎麼比較', '和大跌前的平常日子比較；買進的股票算到最新收盤的帳面損益，並和同一天、同金額改買 0050 比較。'],
         ['期間', `2026/8 到 ${B.asof.replaceAll('-', '/')}。`]] })}
-      ${full ? `<div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>` : LT.reportLock()}`;
+      <div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>`;
     top(el.querySelector('#nsf10Brief'), B);
     el.querySelector('#nsf10BriefLegend').innerHTML = `<p class="note">決議後八大行庫累計買最多的是${B.top.name.slice(0, 4).map(v => v.replace(/^\S+ /, '')).join('、')}。${esc(B.note || '')}</p>`;
-    if (!full) return;   // 訪客：只有上半部
     el.querySelectorAll('.md-fig [data-fig]').forEach(div => {
       const f = div.dataset.fig.split('/').pop();   // 只看檔名(報告寫成 <報告>/xxx.png，同其他研究)
       if (f === '每日淨買.png') daily(div, B, null);
@@ -153,24 +152,23 @@ window.LTTopics = (() => {
 
   async function whosold(el, ctx) {
     el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
-    let B, full;
+    let B;
     try {
-      ({ data: B, full } = await LT.loadReport('topics_static', 'whosold.json'));
+      ({ data: B } = await LT.loadJSON('topics_static', 'whosold.json'));
     } catch (e) {
       if (ctx.alive()) el.innerHTML = `<div class="panel"><p class="mute">研究資料尚未產生：${esc(e.message)}</p></div>`;
       return;
     }
     if (!ctx.alive()) return;
     el.innerHTML = `
-      ${LT.brief({ hero: full ? '' : (B.hero ? md(B.hero) : ''), chart: 'whosoldBrief', items: [
+      ${LT.brief({ chart: 'whosoldBrief', items: [
         ['研究問題', '國安基金決議進場後三週，台股先漲、再大跌、又反彈。到底是誰在賣、誰在買？為什麼外資越賣越少，股價卻越跌越兇？'],
         ['怎麼看', '把外資、投信、自營商、融資、放空、ETF 申購贖回和國安基金的買賣放在一起比；投信和自營商扣掉替 ETF 買股票、ETF 造市商轉手的部分，看每一方真正買賣了多少。'],
         ['怎麼比較', '比較三週的買賣方結構：除了外資，還有誰在賣、誰在接。'],
         ['期間', '2026/11/9～11/27，上市＋上櫃。']] })}
-      ${full ? `<div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>` : LT.reportLock()}`;
+      <div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>`;
     const ss = whoChart(el.querySelector('#whosoldBrief'), B);
     el.querySelector('#whosoldBriefLegend').innerHTML = LTChart.legend(ss) + `<p class="note">${WHO_NOTE}</p>`;
-    if (!full) return;   // 訪客：只有上半部
     el.querySelectorAll('.md-fig [data-fig]').forEach(div => {
       const f = div.dataset.fig.split('/').pop();   // 只看檔名(報告寫成 <報告>/xxx.png)
       if (f === '9_誰在賣.png') withLegend(div, whoChart(div, B));
@@ -216,23 +214,22 @@ window.LTTopics = (() => {
 
   async function fcn(el, ctx) {
     el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
-    let B, full;
+    let B;
     try {
-      ({ data: B, full } = await LT.loadReport('topics_static', 'fcn.json'));
+      ({ data: B } = await LT.loadJSON('topics_static', 'fcn.json'));
     } catch (e) {
       if (ctx.alive()) el.innerHTML = `<div class="panel"><p class="mute">研究資料尚未產生：${esc(e.message)}</p></div>`;
       return;
     }
     if (!ctx.alive()) return;
     el.innerHTML = `
-      ${LT.brief({ hero: full ? '' : (B.hero ? md(B.hero) : ''), chart: 'fcnBrief', items: [
+      ${LT.brief({ chart: 'fcnBrief', items: [
         ['FCN 是什麼', '銀行代賣、國外金融機構發行的投資商品。拿 100 萬買進、綁一兩檔股票，期限半年，每個月固定領利息(年利率常見 10%～20%)。股票沒大跌就拿回 100 萬；漲超過一成會提早還錢，但上漲的錢賺不到；股票大跌就被迫用比市價高的價格接股票，本金跟著縮水。'],
         ['研究問題', '利息夠不夠補償被迫接股票的風險？一直買 FCN 和買 SPY 比如何？'],
         ['怎麼看', '用輝達、台積電的歷史股價，照常見條款模擬每天成立一檔的 6 個月 FCN。'],
         ['期間', `2016/1～${B.asof.replaceAll('-', '/')}。`]] })}
-      ${full ? `<div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>` : LT.reportLock()}`;
+      <div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>`;
     el.querySelector('#fcnBrief').innerHTML = `<img src="assets/img/fcn-flow.svg" alt="買 FCN 的流程：每月領利息；股票漲一成提前還錢，到期沒大跌拿回 100 萬，大跌就被迫用高價接股票" style="display:block;width:100%;height:auto;border-radius:8px;">`;
-    if (!full) return;   // 訪客：只有上半部
     el.querySelectorAll('.md-fig [data-fig]').forEach(div => {
       const f = div.dataset.fig.split('/').pop();   // 只看檔名(報告寫成 fcn/xxx.png)
       if (FCN_FIGS[f]) FCN_FIGS[f](div, B);
@@ -262,15 +259,15 @@ window.LTTopics = (() => {
       desc: '美股多了夜盤，台灣白天也能交易：幾點能買、哪些券商開放、夜盤下單要注意什麼，以及對台灣的美股 ETF、台積電 ADR 與台股的影響',
       summary: '台灣白天也能買賣美股：複委託白天就能下單，台積電 ADR 和台股同時交易，美股 ETF 的即時淨值更準；但夜盤人少、價差大，只能掛限價單。',
       run: (el, ctx) => article('us23h', el, ctx) },
-    { key: 'fcn', name: '銀行熱賣的 FCN 是什麼？高配息背後的風險', report: true, date: '2026-12-02',
+    { key: 'fcn', name: '銀行熱賣的 FCN 是什麼？高配息背後的風險', date: '2026-12-02',
       desc: 'FCN 每月配高利息，代價是股票大跌時被迫用高價接股票：用輝達、台積電的歷史股價模擬，看利息夠不夠補風險',
       summary: '九成賺錢但平均只賺 4.8%，一成賠錢平均賠 17.2%；一直買下去年化 7.7%，不如 SPY 的 12.7%。',
       run: (el, ctx) => fcn(el, ctx) },
-    { key: 'whosold', name: '2026/11 台股暴跌，到底誰在賣？', report: true, date: '2026-11-29',
+    { key: 'whosold', name: '2026/11 台股暴跌，到底誰在賣？', date: '2026-11-29',
       desc: '國安基金進場後三週，台股先漲、再大跌、又反彈：拆開外資、投信、融資、放空、ETF 和國安基金，看每週是誰在賣、誰在接',
       summary: '外資三週都在賣，漲跌取決於外資以外的人：大跌那週融資斷頭和投信一起賣，反彈那週只剩外資在賣，買 ETF 的人和國安基金接得住。',
       run: (el, ctx) => whosold(el, ctx) },
-    { key: 'nsf10', name: '國安基金第 10 次護盤買了什麼', report: true, date: '2026-11-19',
+    { key: 'nsf10', name: '國安基金第 10 次護盤買了什麼', date: '2026-11-19',
       desc: '從八大行庫的分點進出，推估國安基金哪天開始買、買了哪些股票、買了多少',
       summary: '決議後沒有馬上買，等台股再跌才大量進場，集中在臺銀證券總公司，幾乎只買台積電、聯發科等少數權值股。',
       run: (el, ctx) => nsf10(el, ctx) },

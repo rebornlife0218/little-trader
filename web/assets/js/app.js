@@ -253,7 +253,7 @@ const LT = (() => {
         el.innerHTML = `<header class="top"><div><h1>${esc(it.name)}</h1><p>${it.groupName ? `<span class="cat-crumb">${esc(it.groupName)}</span>` : ''}${esc(it.desc || '')}${it.tags ? ` ${it.tags}` : ''}</p></div>
             ${canShare ? `<div class="share-box"><button type="button" class="share-btn">${SHARE_ICON}分享</button><span class="share-msg" role="status"></span></div>` : ''}</header>
           <div class="cat-body"></div>`;
-        if (canShare) el.querySelector('.share-btn').onclick = () => share(`${base}/${encodeURIComponent(it.key)}`, it, el.querySelector('.share-msg'));
+        if (canShare) el.querySelector('.share-btn').onclick = () => share(`${base}/${encodeURIComponent(it.key)}`, it, el.querySelector('.share-msg'), !!(it.report ?? def.report));
         const label = [it.groupName, it.name].filter(Boolean);
         sendView(label, !isMember() && !!(it.report ?? def.report));   // 研究、策略：訪客只看得到上半部
         const body = el.querySelector('.cat-body');
@@ -264,7 +264,7 @@ const LT = (() => {
   /* ---------- 分享研究報告：產生專屬連結(api/share)，打開的人看得到上半部，登入 Google 才看得到完整報告；後台記錄誰分享、誰看了 ----------
      手機用系統的分享選單(LINE、FB…)，電腦複製連結 */
   const SHARE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
-  async function share(path, it, msg) {
+  async function share(path, it, msg, locked) {   // locked：完整報告要登入(研究、策略)；近期話題全部公開
     const say = t => { msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => { msg.textContent = ''; }, 4000); };
     let url;
     try {
@@ -276,7 +276,7 @@ const LT = (() => {
     if (navigator.share && matchMedia('(pointer:coarse)').matches) {
       try { await navigator.share({ title, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(url); say('已複製分享連結，對方登入 Google 後就能看完整報告'); }
+    try { await navigator.clipboard.writeText(url); say(locked ? '已複製分享連結，對方登入 Google 後就能看完整報告' : '已複製分享連結'); }
     catch (e) { window.prompt('複製這個分享連結：', url); }
   }
   // 研究報告的「先講結論」(報告開頭的 > 引言)：搬到頁面最上方(有精簡版時放進精簡版的結論位置)，一打開就看得到

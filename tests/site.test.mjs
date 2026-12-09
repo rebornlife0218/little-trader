@@ -208,6 +208,16 @@ test('研究報告 md 的圖寫成 <報告>/檔名.png，每份有圖的報告�
   }
 });
 
+test('近期話題全部完整公開：資料集不列進 memberDatasets、不用 LT.loadReport／LT.reportLock、目錄項目不設 report', () => {
+  for (const d of ['topics', 'topics_static']) assert.ok(!ACCESS.memberDatasets.includes(d), `近期話題全部公開，${d} 不能列進 memberDatasets`);
+  const s = readFileSync(join(WEB, 'modules', 'other', 'topics.js'), 'utf8');
+  assert.ok(!/LT\.loadReport|LT\.reportLock/.test(s), 'other/topics.js 不能用 LT.loadReport／LT.reportLock(近期話題全部公開，用 LT.loadJSON)');
+  for (const m of s.matchAll(/LT\.loadJSON\(\s*'(\w+)'/g)) assert.ok(!ACCESS.memberDatasets.includes(m[1]), `近期話題用到的 ${m[1]} 不能需要登入`);
+  const cat = site.pages.find(p => p.section === 'other' && p.key === 'topics').catalog;
+  assert.ok(!cat.report, '近期話題的目錄頁不設 report');
+  for (const it of cat.groups.flatMap(g => g.items)) assert.ok(!it.report, `近期話題 ${it.key} 不設 report(全部公開)`);
+});
+
 test('近期話題的白話文章(article: true)：web/content/topics/<話題>.md 存在、引用的圖片都在，文章不寫資料來源', () => {
   const ROOT = join(WEB, '..');
   const topics = site.pages.find(p => p.section === 'other' && p.key === 'topics').catalog.groups.flatMap(g => g.items).filter(it => it.article);
