@@ -51,17 +51,17 @@
           <div class="panel doc">
             <h3>被動型與主動型 ETF 的差別</h3>
             <p>兩者都在交易所掛牌、像股票一樣買賣，差別在<b>持股由誰決定</b>：被動型照指數規則買，主動型由經理人挑。</p>
-            <div class="tablewrap"><table class="stattable pk-kind">
+            <div class="tablewrap"><table class="stattable pk-track pk-cmp">
               <thead><tr><th>項目</th><th>被動型</th><th>主動型</th></tr></thead>
               <tbody>
-                <tr><td>目標</td><td style="text-align:left">報酬盡量貼近追蹤的指數</td><td style="text-align:left">打敗設定的績效指標(benchmark)，沒有追蹤指數的義務</td></tr>
-                <tr><td>誰決定持股</td><td style="text-align:left">指數的選股與權重規則，ETF 照著買</td><td style="text-align:left">經理人與研究團隊依自己的判斷選股、選債</td></tr>
-                <tr><td>換股時機</td><td style="text-align:left">跟著指數定期審核(例如每季、每半年)，規則公開、可以預期</td><td style="text-align:left">隨時可以換，換多少由經理人決定，事先無法預期</td></tr>
-                <tr><td>費用</td><td style="text-align:left">較低：經理費市值型常見約 0.1%～0.3%／年，高股息、主題型稍高</td><td style="text-align:left">較高：經理費常見約 0.7%～1% 以上／年；換股頻繁，交易成本(手續費、交易稅)也較高</td></tr>
-                <tr><td>透明度</td><td style="text-align:left">指數規則與成分股都公開，每天公布持股</td><td style="text-align:left">每天公布持股，但看到的是已經做完的調整</td></tr>
-                <tr><td>主要風險</td><td style="text-align:left">跟著指數漲跌，市場下跌時一起跌；指數規則本身可能有缺陷(例如追高、產業過度集中)</td><td style="text-align:left">除了市場風險，還多了<b>經理人風險</b>：選錯股、操作風格改變、經理人換人</td></tr>
-                <tr><td>代號尾碼</td><td style="text-align:left">全數字、K、B、C、L、R、U、T</td><td style="text-align:left">A(股票型)、D(債券型)</td></tr>
-                <tr><td>適合</td><td style="text-align:left">想拿到市場平均報酬、長期持有或定期定額</td><td style="text-align:left">相信經理人的選股能力、願意付較高費用換取可能超越指數的報酬</td></tr>
+                <tr><td>目標</td><td data-label="被動型">報酬盡量貼近追蹤的指數</td><td data-label="主動型">打敗設定的績效指標(benchmark)，沒有追蹤指數的義務</td></tr>
+                <tr><td>誰決定持股</td><td data-label="被動型">指數的選股與權重規則，ETF 照著買</td><td data-label="主動型">經理人與研究團隊依自己的判斷選股、選債</td></tr>
+                <tr><td>換股時機</td><td data-label="被動型">跟著指數定期審核(例如每季、每半年)，規則公開、可以預期</td><td data-label="主動型">隨時可以換，換多少由經理人決定，事先無法預期</td></tr>
+                <tr><td>費用</td><td data-label="被動型">較低：經理費市值型常見約 0.1%～0.3%／年，高股息、主題型稍高</td><td data-label="主動型">較高：經理費常見約 0.7%～1% 以上／年；換股頻繁，交易成本(手續費、交易稅)也較高</td></tr>
+                <tr><td>透明度</td><td data-label="被動型">指數規則與成分股都公開，每天公布持股</td><td data-label="主動型">每天公布持股，但看到的是已經做完的調整</td></tr>
+                <tr><td>主要風險</td><td data-label="被動型">跟著指數漲跌，市場下跌時一起跌；指數規則本身可能有缺陷(例如追高、產業過度集中)</td><td data-label="主動型">除了市場風險，還多了<b>經理人風險</b>：選錯股、操作風格改變、經理人換人</td></tr>
+                <tr><td>代號尾碼</td><td data-label="被動型">全數字、K、B、C、L、R、U、T</td><td data-label="主動型">A(股票型)、D(債券型)</td></tr>
+                <tr><td>適合</td><td data-label="被動型">想拿到市場平均報酬、長期持有或定期定額</td><td data-label="主動型">相信經理人的選股能力、願意付較高費用換取可能超越指數的報酬</td></tr>
               </tbody>
             </table></div>
             <ul>
