@@ -24,19 +24,19 @@
             <div class="doc">
               <p>台股 ETF 可以從三個角度分類：<b>管理方式</b>(被動或主動)、<b>投資標的</b>(股票、債券、期貨、槓桿反向、股債平衡)、<b>成分證券在國內或國外</b>。證券代號的第六碼(尾碼)就能看出前兩項；股票型再依指數的選股規則分成市值型、高股息、主題／產業等：</p>
             </div>
-            <div class="tablewrap"><table class="stattable pk-kind">
-              <thead><tr><th>管理方式</th><th>類型</th><th>代號尾碼(台幣 / 外幣)</th><th>例子</th><th>特色與要注意</th></tr></thead>
+            <div class="tablewrap"><table class="stattable pk-track pk-cls">
+              <thead><tr><th>類型</th><th>代號尾碼<small>(台幣 / 外幣)</small></th><th>例子</th><th>特色與要注意</th></tr></thead>
               <tbody>
-                <tr><td rowspan="8" class="pk-mgmt">被動式<br><small class="mute">追蹤指數</small></td><td class="pk-type">股票型｜市值型</td><td>全數字 / K</td><td class="pk-ex">0050、006208</td><td class="pk-note">依市值挑選大型股，跟著大盤走，最適合長期持有、定期定額；台股權值集中在少數大型股(如台積電)，產業集中度高</td></tr>
-                <tr><td class="pk-type">股票型｜高股息</td><td>全數字</td><td class="pk-ex">0056、00878、00713、00919、00929、00918、00939、00940</td><td class="pk-note">挑選殖利率高的股票，配息較多、部分月配或季配；配息不等於多賺(見下方「配息與總報酬」)，選股規則、換股頻率各檔差異大</td></tr>
-                <tr><td class="pk-type">股票型｜主題、產業、因子</td><td>全數字 / K</td><td class="pk-ex">半導體、AI、ESG、低波動；00625K(國外成分)</td><td class="pk-note">集中投資某個產業、題材或因子；題材熱門時容易追高，產業集中、波動大(見「怎麼存ETF」的 ARKK 研究)</td></tr>
-                <tr><td class="pk-type">債券型</td><td>B / C</td><td class="pk-ex">00679B；00687C</td><td class="pk-note">價格波動通常比股票小，與股市的相關性較低，可用來平衡資產；利率上升時債券價格下跌，長天期債券波動並不小。交易稅目前為 0(見下方「持有 ETF 的成本」)</td></tr>
-                <tr><td class="pk-type">槓桿型</td><td>L</td><td class="pk-ex">00631L(台灣50正2)</td><td class="pk-note" rowspan="2">追蹤指數單日漲跌的 2 倍或反向，適合短線操作；每日重新平衡，長期持有的報酬不等於指數的 2 倍或 −1 倍，盤整時會耗損</td></tr>
-                <tr><td class="pk-type">反向型</td><td>R</td><td class="pk-ex">00632R(台灣50反1)</td></tr>
-                <tr><td class="pk-type">期貨型</td><td>U</td><td class="pk-ex">00635U</td><td class="pk-note">用期貨追蹤商品或指數；有轉倉成本，期貨價格與現貨會有價差</td></tr>
-                <tr><td class="pk-type">平衡型(股債多資產)</td><td>T</td><td class="pk-ex">00980T</td><td class="pk-note">同時持有股票、債券等多種資產</td></tr>
-                <tr><td rowspan="2" class="pk-mgmt">主動式<br><small class="mute">經理人選股</small></td><td class="pk-type">股票型</td><td>A</td><td class="pk-ex">00981A</td><td class="pk-note" rowspan="2">經理人主動選股或選債、目標是打敗指數；費用通常較高，持股會揭露但可能隨時調整(見「ETF研究」的主動式 ETF 跟單)</td></tr>
-                <tr><td class="pk-type">債券型</td><td>D</td><td class="pk-ex">00980D</td></tr>
+                <tr class="pk-grp"><td colspan="4">被動式<small>追蹤指數</small></td></tr>
+                <tr><td>股票型｜市值型</td><td data-label="代號尾碼">全數字 / K</td><td data-label="例子">0050、006208</td><td data-label="特色與要注意">依市值挑選大型股，跟著大盤走，最適合長期持有、定期定額；台股權值集中在少數大型股(如台積電)，產業集中度高</td></tr>
+                <tr><td>股票型｜高股息</td><td data-label="代號尾碼">全數字</td><td data-label="例子">0056、00878、00713、00919、00929、00918、00939、00940</td><td data-label="特色與要注意">挑選殖利率高的股票，配息較多、部分月配或季配；配息不等於多賺(見下方「配息與總報酬」)，選股規則、換股頻率各檔差異大</td></tr>
+                <tr><td>股票型｜主題、產業、因子</td><td data-label="代號尾碼">全數字 / K</td><td data-label="例子">半導體、AI、ESG、低波動；00625K(國外成分)</td><td data-label="特色與要注意">集中投資某個產業、題材或因子；題材熱門時容易追高，產業集中、波動大(見「怎麼存ETF」的 ARKK 研究)</td></tr>
+                <tr><td>債券型</td><td data-label="代號尾碼">B / C</td><td data-label="例子">00679B；00687C</td><td data-label="特色與要注意">價格波動通常比股票小，與股市的相關性較低，可用來平衡資產；利率上升時債券價格下跌，長天期債券波動並不小。交易稅目前為 0(見下方「持有 ETF 的成本」)</td></tr>
+                <tr><td>槓桿型／反向型</td><td data-label="代號尾碼">L / R</td><td data-label="例子">00631L(台灣50正2)<br>00632R(台灣50反1)</td><td data-label="特色與要注意">追蹤指數單日漲跌的 2 倍或反向，適合短線操作；每日重新平衡，長期持有的報酬不等於指數的 2 倍或 −1 倍，盤整時會耗損</td></tr>
+                <tr><td>期貨型</td><td data-label="代號尾碼">U</td><td data-label="例子">00635U</td><td data-label="特色與要注意">用期貨追蹤商品或指數；有轉倉成本，期貨價格與現貨會有價差</td></tr>
+                <tr><td>平衡型<small>(股債多資產)</small></td><td data-label="代號尾碼">T</td><td data-label="例子">00980T</td><td data-label="特色與要注意">同時持有股票、債券等多種資產</td></tr>
+                <tr class="pk-grp"><td colspan="4">主動式<small>經理人選股</small></td></tr>
+                <tr><td>股票型／債券型</td><td data-label="代號尾碼">A / D</td><td data-label="例子">00981A(股票型)<br>00980D(債券型)</td><td data-label="特色與要注意">經理人主動選股或選債、目標是打敗指數；費用通常較高，持股會揭露但可能隨時調整(見「ETF研究」的主動式 ETF 跟單)</td></tr>
               </tbody>
             </table></div>
             <div class="doc" style="margin-top:12px;">
@@ -72,7 +72,7 @@
           <div class="panel doc">
             <h3>被動型 ETF 怎麼追蹤指數</h3>
             <p>被動型 ETF 的目標是讓報酬盡量貼近指數，常見的做法有三種：</p>
-            <div class="tablewrap"><table class="stattable pk-track">
+            <div class="tablewrap"><table class="stattable pk-track pk-meth">
               <thead><tr><th>方法</th><th>做法</th><th>適用</th><th>例子</th><th>優缺點</th></tr></thead>
               <tbody>
                 <tr><td>完全複製法</td><td data-label="做法">依指數權重買進<b>全部</b>成分股</td><td data-label="適用">成分股少、流動性好的指數，例如臺灣 50 指數</td><td data-label="例子"><div class="pk-eg"><b>台股 0050</b> 元大台灣50<span>照指數權重持有全部 50 檔成分股</span></div><div class="pk-eg"><b>美股 SPY</b> SPDR S&amp;P 500<span>持有 S&amp;P 500 指數全部約 500 檔成分股</span></div></td><td data-label="優缺點">追蹤誤差最小、最透明；成分股很多或流動性差時成本高</td></tr>
@@ -91,15 +91,15 @@
             <h3>持有 ETF 的成本</h3>
             <p>持有 ETF 的成本分成兩類：<b>內扣費用</b>從基金資產裡扣，不會出現在你的帳單上；<b>交易成本</b>是你自己買賣時付的。</p>
             <p><b>內扣費用</b>每天從基金資產扣除、已經反映在淨值裡，不會另外收費。組成如下：</p>
-            <div class="tablewrap"><table class="stattable pk-kind">
+            <div class="tablewrap"><table class="stattable pk-track pk-cost">
               <thead><tr><th>項目</th><th>付給誰</th><th>說明</th></tr></thead>
               <tbody>
-                <tr><td>經理費</td><td style="text-align:left">投信</td><td class="pk-note">管理基金的費用，是內扣費用的大宗。年費率寫在公開說明書，每天按 年費率 ÷ 365 從淨值計提；不少 ETF 採級距費率，規模越大、費率越低</td></tr>
-                <tr><td>保管費</td><td style="text-align:left">保管銀行</td><td class="pk-note">保管基金資產、交割、計算淨值的費用，年費率通常比經理費低很多，也常採級距費率</td></tr>
-                <tr><td>指數授權費</td><td style="text-align:left">指數公司</td><td class="pk-note">被動型 ETF 使用指數要付授權費；有的由投信從經理費支付，有的另外從基金資產扣</td></tr>
-                <tr><td>上市費、年費</td><td style="text-align:left">交易所</td><td class="pk-note">ETF 掛牌交易的費用</td></tr>
-                <tr><td>其他費用</td><td style="text-align:left">會計師、律師等</td><td class="pk-note">查核簽證、召開受益人會議、資訊揭露、匯款手續費等雜項</td></tr>
-                <tr><td>基金的交易成本</td><td style="text-align:left">券商、政府</td><td class="pk-note">基金換股時付的手續費和交易稅，一樣從基金資產扣；<b>通常不算在「總費用率」裡</b>，換股越頻繁(週轉率越高)越多，主動型、高股息 ETF 要特別留意</td></tr>
+                <tr><td>經理費</td><td data-label="付給誰">投信</td><td data-label="說明">管理基金的費用，是內扣費用的大宗。年費率寫在公開說明書，每天按 年費率 ÷ 365 從淨值計提；不少 ETF 採級距費率，規模越大、費率越低</td></tr>
+                <tr><td>保管費</td><td data-label="付給誰">保管銀行</td><td data-label="說明">保管基金資產、交割、計算淨值的費用，年費率通常比經理費低很多，也常採級距費率</td></tr>
+                <tr><td>指數授權費</td><td data-label="付給誰">指數公司</td><td data-label="說明">被動型 ETF 使用指數要付授權費；有的由投信從經理費支付，有的另外從基金資產扣</td></tr>
+                <tr><td>上市費、年費</td><td data-label="付給誰">交易所</td><td data-label="說明">ETF 掛牌交易的費用</td></tr>
+                <tr><td>其他費用</td><td data-label="付給誰">會計師、律師等</td><td data-label="說明">查核簽證、召開受益人會議、資訊揭露、匯款手續費等雜項</td></tr>
+                <tr><td>基金的交易成本</td><td data-label="付給誰">券商、政府</td><td data-label="說明">基金換股時付的手續費和交易稅，一樣從基金資產扣；<b>通常不算在「總費用率」裡</b>，換股越頻繁(週轉率越高)越多，主動型、高股息 ETF 要特別留意</td></tr>
               </tbody>
             </table></div>
             <ul>
@@ -121,14 +121,14 @@
           <div class="panel doc">
             <h3>配息來源的組成(54C 是什麼)</h3>
             <p>ETF 每次配息，投信會公告這筆錢來自哪裡，常見的組成如下。年初收到的扣繳憑單或股利憑單上，也會依「所得類別代號」分開列出，報稅時照著填：</p>
-            <div class="tablewrap"><table class="stattable pk-kind">
+            <div class="tablewrap"><table class="stattable pk-track pk-src">
               <thead><tr><th>來源</th><th>代號</th><th>錢從哪來</th><th>稅與二代健保(個人)</th></tr></thead>
               <tbody>
-                <tr><td>股利所得</td><td>54C</td><td class="pk-note">國內成分股配給 ETF 的現金股利，再轉配給你。台股股票型 ETF 的配息通常以這項為主</td><td class="pk-note">併入綜合所得稅，可選「併入綜所稅、股利的 8.5% 抵減稅額(每戶上限 8 萬元)」或「28% 單一稅率分開計稅」；單次 54C 金額達 2 萬元，扣 2.11% 二代健保補充保費</td></tr>
-                <tr><td>利息所得</td><td>—</td><td class="pk-note">國內債券、存款的利息</td><td class="pk-note">併入綜合所得稅，可用儲蓄投資特別扣除額(每戶 27 萬元，和存款利息合計)；單次達 2 萬元扣二代健保</td></tr>
-                <tr><td>海外所得</td><td>—</td><td class="pk-note">國外成分 ETF(例如美股、美債 ETF)收到的國外股利、債息</td><td class="pk-note">不計入綜合所得稅，改算最低稅負制：個人一年海外所得未達 100 萬元不必計入；不扣二代健保</td></tr>
-                <tr><td>收益平準金</td><td>76</td><td class="pk-note">投資人申購 ETF 時一起付進來的「已累積收益」(見下一段)</td><td class="pk-note">屬財產交易所得，證券交易所得目前停徵，不課所得稅、不扣二代健保</td></tr>
-                <tr><td>已實現資本利得</td><td>76</td><td class="pk-note">基金賣出持股賺到的價差</td><td class="pk-note">同上，目前不課所得稅、不扣二代健保</td></tr>
+                <tr><td>股利所得</td><td data-label="代號">54C</td><td data-label="錢從哪來">國內成分股配給 ETF 的現金股利，再轉配給你。台股股票型 ETF 的配息通常以這項為主</td><td data-label="稅與二代健保(個人)">併入綜合所得稅，可選「併入綜所稅、股利的 8.5% 抵減稅額(每戶上限 8 萬元)」或「28% 單一稅率分開計稅」；單次 54C 金額達 2 萬元，扣 2.11% 二代健保補充保費</td></tr>
+                <tr><td>利息所得</td><td data-label="代號">—</td><td data-label="錢從哪來">國內債券、存款的利息</td><td data-label="稅與二代健保(個人)">併入綜合所得稅，可用儲蓄投資特別扣除額(每戶 27 萬元，和存款利息合計)；單次達 2 萬元扣二代健保</td></tr>
+                <tr><td>海外所得</td><td data-label="代號">—</td><td data-label="錢從哪來">國外成分 ETF(例如美股、美債 ETF)收到的國外股利、債息</td><td data-label="稅與二代健保(個人)">不計入綜合所得稅，改算最低稅負制：個人一年海外所得未達 100 萬元不必計入；不扣二代健保</td></tr>
+                <tr><td>收益平準金</td><td data-label="代號">76</td><td data-label="錢從哪來">投資人申購 ETF 時一起付進來的「已累積收益」(見下一段)</td><td data-label="稅與二代健保(個人)">屬財產交易所得，證券交易所得目前停徵，不課所得稅、不扣二代健保</td></tr>
+                <tr><td>已實現資本利得</td><td data-label="代號">76</td><td data-label="錢從哪來">基金賣出持股賺到的價差</td><td data-label="稅與二代健保(個人)">同上，目前不課所得稅、不扣二代健保</td></tr>
               </tbody>
             </table></div>
             <ul>
