@@ -509,7 +509,7 @@
   table.pk-track th small{display:block;text-transform:none;letter-spacing:0;font-weight:400;}
   table.pk-track tr.pk-grp td{background:var(--panel2);font-weight:700;white-space:nowrap;}
   table.pk-track tr.pk-grp td small{display:inline;margin-left:8px;}
-  table.pk-meth td:nth-child(2){min-width:10em;}
+  table.pk-meth td:nth-child(2){width:8em;}
   table.pk-meth td:nth-child(3){min-width:9em;}
   table.pk-meth td:nth-child(4){min-width:17em;}
   table.pk-meth td:nth-child(5){min-width:10em;}
