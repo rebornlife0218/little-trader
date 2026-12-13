@@ -624,7 +624,7 @@ window.LTRetire = (() => {
         <p class="rt-hint" style="margin-top:6px">各項扣除額的條件與每年金額，請看<a href="https://www.etax.nat.gov.tw/" target="_blank" rel="noopener">財政部稅務入口網</a>(綜合所得稅)。</p>
         <div id="rtTaxInfo" style="margin-top:10px"></div>
         <div id="rtTaxAdvice" style="margin-top:10px"></div>
-        <div class="rt-form" style="margin-top:16px"><div style="grid-column:1/-1"><label class="chk" style="margin-top:0"><input type="checkbox" id="rtOther"${matchMedia('(max-width:600px)').matches ? '' : ' checked'}>納入其他規劃：勞保勞退、大筆支出</label><div class="rt-hint">不勾就只算股票和年終加碼：退休後每月花費全部從股票付，沒有勞保勞退月領與大筆支出。</div></div></div>
+        <div class="rt-form" style="margin-top:16px"><div style="grid-column:1/-1"><label class="chk" style="margin-top:0"><input type="checkbox" id="rtOther">納入其他規劃：勞保勞退、大筆支出</label><div class="rt-hint">不勾就只算股票和年終加碼：退休後每月花費全部從股票付，沒有勞保勞退月領與大筆支出。</div></div></div>
         <div id="rtOtherBody">
         <h4 class="subhead">${ICON('piggy')} 勞保(勞工保險老年年金)</h4>
         <div class="rt-form rt-six">
