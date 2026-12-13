@@ -61,7 +61,7 @@ window.LTETF = (() => {
 
   /* ETF 配息課稅試算(115 年度數額，財政部 114/11/27 公告) */
   const TAX = {
-    year: 115, exempt: 101000, std: 136000, salary: 227000, savings: 270000,
+    year: 115, exempt: 101000, exempt70: 151500, std: 136000, salary: 227000, savings: 270000, disabled: 227000, basic: 220000,
     credit: 0.085, creditCap: 80000, sep: 0.28, nhi: 0.0211, nhiMin: 20000,
     // [所得淨額上限, 稅率, 累進差額]
     brackets: [[610000, 0.05, 0], [1380000, 0.12, 42700], [2770000, 0.2, 153100], [5190000, 0.3, 430100], [Infinity, 0.4, 949100]],
@@ -69,17 +69,35 @@ window.LTETF = (() => {
   const progTax = net => { if (net <= 0) return 0; const b = TAX.brackets.find(x => net <= x[0]); return net * b[1] - b[2]; };
   const rateOf = net => (TAX.brackets.find(x => Math.max(net, 0) <= x[0]) || TAX.brackets[0])[1];
   // 回傳合併計稅(A)與分開計稅(B)的應納稅額；負數 = 退稅
+  // o：married、deps(未滿 70 歲受扶養)、sal1、sal2、int；選填 deps70(70 歲以上受扶養，免稅額 1.5 倍)、self70(本人與配偶中 70 歲以上的人數)、
+  //    dis(身心障礙人數，特別扣除額)、spec(其他特別扣除額合計，元)、item(列舉扣除額，元；大於標準扣除額才用列舉)、
+  //    basic:true(算基本生活費差額：每人基本生活費合計 − 免稅額、標準或列舉扣除額、特別扣除額(薪資除外)，多的部分可以再扣)、
+  //    sepSal(夫妻薪資分開計稅：1 = 本人、2 = 配偶的薪資減薪資特別扣除額與本人免稅額後單獨按級距算，其餘所得照常合併)
   function taxCase(o, div) {
-    const n = o.married ? 2 : 1;
-    const exempt = (n + o.deps) * TAX.exempt, std = TAX.std * n;
+    const n = o.married ? 2 : 1, d70 = o.deps70 || 0, s70 = Math.min(n, o.self70 || 0), people = n + o.deps + d70;
+    const exempt = (n - s70 + o.deps) * TAX.exempt + (d70 + s70) * TAX.exempt70, stdOnly = TAX.std * n;
+    const item = o.item || 0, useItem = item > stdOnly, std = useItem ? item : stdOnly;
     const salDed = Math.min(o.sal1, TAX.salary) + (o.married ? Math.min(o.sal2, TAX.salary) : 0);
-    const savDed = Math.min(o.int, TAX.savings);
-    const base = o.sal1 + (o.married ? o.sal2 : 0) + o.int - exempt - std - salDed - savDed;
+    const savDed = Math.min(o.int, TAX.savings), disDed = (o.dis || 0) * TAX.disabled, specDed = o.spec || 0;
+    const basicDiff = o.basic ? Math.max(0, people * TAX.basic - (exempt + std + savDed + disDed + specDed)) : 0;
+    // 薪資分開計稅：被分出去的那個人，薪資 − 薪資特別扣除額 − 本人免稅額 單獨算稅；主體扣掉這些後照常計算
+    const sep = o.married && (o.sepSal === 1 || o.sepSal === 2) ? o.sepSal : 0, sk = sep === 1 ? o.sal1 : sep === 2 ? o.sal2 : 0;
+    const pEx = sep ? (s70 > 0 ? TAX.exempt70 : TAX.exempt) : 0, pSal = sep ? Math.min(sk, TAX.salary) : 0;
+    const sepNet = sep ? Math.max(0, sk - pSal - pEx) : 0, sepTax = progTax(sepNet);
+    const base = o.sal1 + (o.married ? o.sal2 : 0) - sk + o.int - (exempt - pEx) - std - (salDed - pSal) - savDed - disDed - specDed - basicDiff;
     const netA = Math.max(0, base + div), netB = Math.max(0, base);
     const credit = Math.min(div * TAX.credit, TAX.creditCap);
-    return { netA, netB, credit, A: progTax(netA) - credit, B: progTax(netB) + div * TAX.sep };
+    return { netA, netB, credit, A: progTax(netA) - credit + sepTax, B: progTax(netB) + div * TAX.sep + sepTax, sep, sepNet, sepTax, people, exempt, std, useItem, salDed, savDed, disDed, specDed, basicDiff };
   }
   const best = c => Math.min(c.A, c.B);
+  // 所有報稅方式取最省：股利合併(A)或分開(B)計稅 × 夫妻薪資全部合併、本人薪資分開、配偶薪資分開(已婚才有)
+  // 回傳 { tax, div: 'A' | 'B', sep: 0 | 1 | 2, list: [{ sep, div, tax }] }
+  function bestTax(o, div) {
+    const list = [];
+    (o.married ? [0, 1, 2] : [0]).forEach(sep => { const c = taxCase({ ...o, sepSal: sep }, div); list.push({ sep, div: 'A', tax: c.A }, { sep, div: 'B', tax: c.B }); });
+    const m = list.reduce((a, b) => b.tax < a.tax - 0.5 ? b : a);
+    return { tax: m.tax, div: m.div, sep: m.sep, list };
+  }
 
   // 怎麼存ETF 與 ETF研究共用：常存 ETF 比較(etf_compare)與長期回測用的加權報酬指數(含股息，2003 起)、加權指數(不含股息，1999 起)
   // 回傳 { C, E, twList(台幣計價的常存 ETF), MO(各檔月底資料), colorOf(代號 → 顏色), failed(載入失敗時的畫面) }
@@ -97,5 +115,5 @@ window.LTETF = (() => {
     return { C, E, twList, MO, colorOf, failed };
   }
 
-  return { esc, pctf, cls, ym, statsOf, corr, growth, monthly, MIN_NOW, rollingStudy, pctl, TAX, taxCase, best, rateOf, load, pages: {} };   // pages：ETF大禮包的子主題(intro.js、save.js、etf.js 填入，pack.js 的目錄頁使用)
+  return { esc, pctf, cls, ym, statsOf, corr, growth, monthly, MIN_NOW, rollingStudy, pctl, TAX, progTax, taxCase, best, bestTax, rateOf, load, pages: {} };   // pages：ETF大禮包的子主題(intro.js、save.js、etf.js 填入，pack.js 的目錄頁使用)
 })();

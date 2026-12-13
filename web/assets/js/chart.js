@@ -1,14 +1,14 @@
 /* ==========================================================================
    LTChart：共用的 SVG 圖表(折線、長條)，自動跟隨暗色/淺色主題與容器寬度。
      LTChart.line(el, { x, series:[{ name, y, color, dash, width, fill }], ... })
-     LTChart.bars(el, { x, series:[{ name, y, color, colors }], ... })(colors：每根長條各自的顏色，可省略)
+     LTChart.bars(el, { x, series:[{ name, y, color, colors }], ... })(colors：每根長條各自的顏色，可省略；stack:true 時堆疊，正值往上、負值往下疊)
    共通選項：height、xFmt(x)、yFmt(y)、xType:'date'|'num'、refY:[{ y, label, color }]、
-            refX:[{ x, label, color }]、points:[{ x, y, label, color }]、yMin、yMax、tipFmt、
+            refX:[{ x, label, color }]、bandX:[{ from, to, label, color }](橫向區間的淡色底，例如每年都有的支出)、points:[{ x, y, label, color }]、yMin、yMax、tipFmt、
             yTicks(lo, hi)(自訂 y 軸刻度，例如對數座標)、title(主圖左上角的小標)、xAll(每個 x 都標刻度，適合 12 個月份這種少量類別；長條圖放不下時刻度文字自動斜放 45°)
    右側 y 軸：series 加 axis:'right'(長條圖中畫成折線＋圓點)，搭配 y2Min、y2Max、y2Fmt；refY 也可加 axis:'right'
-   下方子圖(折線圖)：lower:{ height, series:[{ name, y, color, width }], yMin, yMax, yFmt, tipFmt, label, fill }
+   下方子圖(折線圖)：lower:{ height, series:[{ name, y, color, width }], yMin, yMax, yFmt, tipFmt, label, fill, points:[{ x, y, label, color }] }
             畫在同一張圖的下方，共用 x 軸與十字線，例如權益曲線下方接回撤(fill:true 時從 0 往下塗色)
-   縱軸可切換對數/一般刻度：LTChart.line(el, log => ({ ...選項 }))(傳函式)，主圖左上角的小標旁會出現「對數｜一般」切換鈕；
+   縱軸可切換對數/一般刻度：LTChart.line(el, log => ({ ...選項 }))(傳函式；函式設 logDefault = true 時，使用者沒選過就預設對數)，主圖左上角的小標旁會出現「對數｜一般」切換鈕；
             設定全站共用(記在瀏覽器)，切換時同一頁所有可切換的圖一起重畫。
    座標軸標題：xLabel(橫軸，畫在刻度下方)、yLabel(縱軸，直書畫在刻度左邊)，可省略
    顏色請用 CSS 變數(例如 'var(--amber)')，切換主題時不必重畫。
@@ -54,7 +54,9 @@ const LTChart = (() => {
     const tilt = labelW > 0 && labelW > (W - PAD.l - r) / xs.length - 6, extra = tilt ? Math.ceil(labelW * 0.71) : 0;
     const xl = o.xLabel ? 18 : 0;   // 橫軸標題多留的高度
     const H = (o.height || 260) + lh + gap + extra + xl, pb = PAD.b + extra + xl;
-    const ys = o.series.filter(s => s.axis !== 'right').flatMap(s => s.y).concat((o.refY || []).filter(q => q.axis !== 'right').map(q => q.y)).filter(Number.isFinite);
+    const LS = o.series.filter(s => s.axis !== 'right');
+    const stk = kind === 'bars' && o.stack ? o.x.flatMap((_, i) => [LS.reduce((a, s) => a + Math.max(0, s.y[i] || 0), 0), LS.reduce((a, s) => a + Math.min(0, s.y[i] || 0), 0)]) : null;
+    const ys = (stk || LS.flatMap(s => s.y)).concat((o.refY || []).filter(q => q.axis !== 'right').map(q => q.y)).filter(Number.isFinite);
     if (kind === 'bars') ys.push(0);
     let yLo = o.yMin ?? Math.min(...ys), yHi = o.yMax ?? Math.max(...ys);
     const padY = (yHi - yLo || Math.abs(yHi) || 1) * 0.06;
@@ -119,14 +121,40 @@ const LTChart = (() => {
   }
 
   function refs(o, f, kind) {
-    const xPos = v => kind === 'bars' ? f.X(nearest(f.xs, toNum(v, o.xType))) : f.X(toNum(v, o.xType));
+    // 長條圖：先找完全相同的類別(例如 '2026/12' 這種轉不成數字的標籤)，找不到才找最接近的數值
+    const xPos = v => { if (kind !== 'bars') return f.X(toNum(v, o.xType)); const i = o.x.findIndex(x => String(x) === String(v)); return f.X(i >= 0 ? i : nearest(f.xs, toNum(v, o.xType))); };
     const yOf = r => r.axis === 'right' ? f.Y2(r.y) : f.Y(r.y);
     let g = (o.refY || []).map(r => `<line x1="${PAD.l}" x2="${f.W - f.r}" y1="${yOf(r)}" y2="${yOf(r)}" stroke="${r.color || 'var(--border-strong)'}" stroke-dasharray="4 4"/>
       ${r.label ? `<text x="${f.W - f.r - 4}" y="${yOf(r) - 4}" font-size="10.5" text-anchor="end" fill="${r.color || 'var(--mute)'}">${esc(r.label)}</text>` : ''}`).join('');
+    // 垂直參考線與區間的標籤：和已放的標籤會重疊時，往下錯開一行；靠右邊界時放到線的左邊(寬度粗估：中文字 10.5px、其他 6px)
+    const lblW = t => [...String(t)].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 10.5 : 6), 0) + 4;
+    const LROW = 16, rows = [], refRow = new Map(), refLeft = new Map(), half = kind === 'bars' ? f.band / 2 : 0;
+    const bx = b => [xPos(b.from) - half, xPos(b.to) + half], placed = [];
+    if (o._scaleBtns) {   // 左上角的「對數｜一般」切換鈕：前兩行標籤要避開
+      const sl = PAD.l + 6 + (o.title ? [...o.title].length * 13 + 6 : 0), sw = [sl - 4, sl + 84];
+      rows[0] = [sw]; rows[1] = [sw]; placed.push([sw[0], sw[1], PAD.t, PAD.t + 22]);
+    }   // 長條圖：區間包住頭尾兩根長條
+    [...(o.refX || []).map(r => ({ r, x: xPos(r.x) })), ...(o.bandX || []).map(r => ({ r, x: bx(r)[0] }))].filter(e => e.r.label).sort((a, b) => a.x - b.x).forEach(({ r, x }) => {
+      // 靠右邊界放不下時，標籤改放在線的左邊；每一行記下已放的區間，找第一個不重疊的行
+      const w = lblW(r.label), a = x + 4 + w > f.W - f.r ? x - 4 - w : x + 4, b = a + w;
+      let k = 0; while (rows[k] && rows[k].some(([p, q]) => a < q && p < b)) k++;
+      (rows[k] = rows[k] || []).push([a, b]); refRow.set(r, k); refLeft.set(r, a); placed.push([a, b, PAD.t + LROW * k - 2, PAD.t + LROW * k + 14]);
+    });
+    // 點的標籤：預設在點上方；會蓋到上方參考線標籤或超出圖框時改放點下方，靠右邊界時往左收
+    const ptLbl = (p, yy) => { const w = lblW(p.label), cx = Math.min(Math.max(xPos(p.x), PAD.l + w / 2), f.W - f.r - w / 2);
+      const hit = (x0, ty) => ty - 11 < PAD.t - 2 || ty + 3 > f.H - f.pb || placed.some(([a, b, t, u]) => x0 - w / 2 < b && a < x0 + w / 2 && ty - 11 < u && t < ty + 3);
+      // 依序試：點上方、點下方、左右各移一個標籤寬，再往下一行；都不行就放點上方
+      const nR = rows.length, cands = [[cx, yy - 8], [cx, yy + 18], [cx - w, yy - 8], [cx + w, yy - 8], [cx, PAD.t + LROW * nR + 12], [cx, yy + 34]]
+        .map(([x0, ty]) => [Math.min(Math.max(x0, PAD.l + w / 2), f.W - f.r - w / 2), ty]);
+      const c = cands.find(([x0, ty]) => !hit(x0, ty)) || cands[0]; return { cx: c[0], ty: c[1] }; };
+    g += (o.bandX || []).map(b => { const [x1, x2] = bx(b); return `<rect x="${x1}" y="${PAD.t}" width="${Math.max(1, x2 - x1)}" height="${f.H - f.pb - PAD.t}" fill="${b.color || 'var(--mute)'}" fill-opacity=".1" pointer-events="none"/>
+      ${b.label ? `<text x="${refLeft.get(b) ?? x1 + 4}" y="${PAD.t + 10 + LROW * (refRow.get(b) || 0)}" font-size="10.5" fill="${b.color || 'var(--mute)'}">${esc(b.label)}</text>` : ''}`; }).join('');
     g += (o.refX || []).map(r => `<line x1="${xPos(r.x)}" x2="${xPos(r.x)}" y1="${PAD.t}" y2="${f.H - f.pb}" stroke="${r.color || 'var(--border-strong)'}" stroke-dasharray="4 4"/>
-      ${r.label ? `<text x="${xPos(r.x) + 4}" y="${PAD.t + 10}" font-size="10.5" fill="${r.color || 'var(--mute)'}">${esc(r.label)}</text>` : ''}`).join('');
-    g += (o.points || []).map(p => `<circle cx="${xPos(p.x)}" cy="${f.Y(p.y)}" r="4" fill="${p.color || 'var(--text)'}" stroke="var(--panel)" stroke-width="1.5"/>
-      ${p.label ? `<text x="${xPos(p.x)}" y="${f.Y(p.y) - 8}" font-size="10.5" text-anchor="middle" fill="${p.color || 'var(--text)'}">${esc(p.label)}</text>` : ''}`).join('');
+      ${r.label ? `<text x="${refLeft.get(r) ?? xPos(r.x) + 4}" y="${PAD.t + 10 + LROW * (refRow.get(r) || 0)}" font-size="10.5" fill="${r.color || 'var(--mute)'}">${esc(r.label)}</text>` : ''}`).join('');
+    g += (o.points || []).map(p => { const L = p.label ? ptLbl(p, f.Y(p.y)) : null; return `<circle cx="${xPos(p.x)}" cy="${f.Y(p.y)}" r="4" fill="${p.color || 'var(--text)'}" stroke="var(--panel)" stroke-width="1.5"/>
+      ${L ? `<text x="${L.cx}" y="${L.ty}" font-size="10.5" text-anchor="middle" fill="${p.color || 'var(--text)'}">${esc(p.label)}</text>` : ''}`; }).join('');
+    if (f.L && o.lower.points) g += o.lower.points.map(p => `<circle cx="${xPos(p.x)}" cy="${f.L.Y(p.y)}" r="4" fill="${p.color || 'var(--text)'}" stroke="var(--panel)" stroke-width="1.5"/>
+      ${p.label ? `<text x="${xPos(p.x) + (p.dx || 0)}" y="${f.L.Y(p.y) + (p.dy ?? 14)}" font-size="10.5" font-weight="600" text-anchor="${p.anchor || 'middle'}" fill="${p.color || 'var(--text)'}">${esc(p.label)}</text>` : ''}`).join('');   // 下方子圖的標記(例如最大回撤)，文字預設在點的下方
     return g;
   }
   const nearest = (xs, v) => xs.reduce((b, x, i) => Math.abs(x - v) < Math.abs(xs[b] - v) ? i : b, 0);
@@ -158,12 +186,13 @@ const LTChart = (() => {
   }
 
   // 縱軸刻度設定(true = 對數)：預設一般刻度，全站共用，記在 localStorage
-  let logPref = false;
-  try { logPref = localStorage.getItem('lt-scale') === 'log'; } catch (e) {}
+  // null = 使用者還沒選過：用各圖自己的預設(函式加上 logDefault = true 就預設對數，否則一般)
+  let logPref = null;
+  try { const v = localStorage.getItem('lt-scale'); logPref = v === 'log' ? true : v === 'lin' ? false : null; } catch (e) {}
   const scaleBtns = (o, f) => {
     const left = PAD.l + 6 + (o.title ? [...o.title].length * 13 + 6 : 0);
     return `<div class="lt-scale" role="group" aria-label="縱軸刻度" style="left:${left}px;top:${PAD.t + 1}px">${[[true, '對數'], [false, '一般']].map(([v, t]) =>
-      `<button type="button" data-log="${v ? 1 : 0}" aria-pressed="${logPref === v}">${t}</button>`).join('')}</div>`;
+      `<button type="button" data-log="${v ? 1 : 0}" aria-pressed="${o._log === v}">${t}</button>`).join('')}</div>`;
   };
   function setScale(log) {
     logPref = log;
@@ -186,7 +215,7 @@ const LTChart = (() => {
 
   function line(el, o) {
     const scaled = typeof o === 'function';
-    if (scaled) { el._ltScale = o; el.classList.add('lt-scaled'); o = o(logPref); }
+    if (scaled) { el._ltScale = o; el.classList.add('lt-scaled'); const lg = logPref ?? !!o.logDefault; o = { ...o(lg), _scaleBtns: true, _log: lg }; }
     else { delete el._ltScale; el.classList.remove('lt-scaled'); }
     render(el, o, 'line', f => o.series.map(s => {
       const segs = []; let cur = [];
@@ -214,6 +243,15 @@ const LTChart = (() => {
   function bars(el, o) {
     render(el, o, 'bars', f => {
       const B = o.series.filter(s => s.axis !== 'right'), n = B.length, bw = Math.max(1, f.band * 0.8 / n);
+      if (o.stack) {   // 堆疊：每個類別一根，正值從 0 往上疊、負值往下疊
+        const up = o.x.map(() => 0), dn = o.x.map(() => 0), sw = Math.max(1, f.band * 0.72);
+        return B.map(s => s.y.map((v, i) => {
+          if (!Number.isFinite(v) || !v) return '';
+          const a = v > 0 ? up[i] : dn[i], b = a + v; if (v > 0) up[i] = b; else dn[i] = b;
+          const y = f.Y(Math.max(a, b)), h = Math.abs(f.Y(a) - f.Y(b));
+          return `<rect x="${f.X(i) - sw / 2}" y="${y}" width="${sw}" height="${Math.max(h, 0.5)}" fill="${(s.colors && s.colors[i]) || s.color}" opacity=".85"/>`;
+        }).join('')).join('');
+      }
       const g = B.map((s, j) => s.y.map((v, i) => {
         if (!Number.isFinite(v)) return '';
         const x = f.X(i) - f.band * 0.4 + j * bw, y = f.Y(Math.max(v, 0)), h = Math.abs(f.Y(v) - f.Y(0));
