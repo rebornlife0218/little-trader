@@ -8,8 +8,7 @@
    右側 y 軸：series 加 axis:'right'(長條圖中畫成折線＋圓點)，搭配 y2Min、y2Max、y2Fmt；refY 也可加 axis:'right'
    下方子圖(折線圖)：lower:{ height, series:[{ name, y, color, width }], yMin, yMax, yFmt, tipFmt, label, fill, points:[{ x, y, label, color }] }
             畫在同一張圖的下方，共用 x 軸與十字線，例如權益曲線下方接回撤(fill:true 時從 0 往下塗色)
-   縱軸可切換對數/一般刻度：LTChart.line(el, log => ({ ...選項 }))(傳函式；函式設 logDefault = true 時，使用者沒選過就預設對數)，主圖左上角的小標旁會出現「對數｜一般」切換鈕；
-            設定全站共用(記在瀏覽器)，切換時同一頁所有可切換的圖一起重畫。
+   對數縱軸：LTChart.line(el, log => ({ ...選項 }))(傳函式)，一律用對數刻度畫(呼叫時 log = true)；全站統一，不再提供「對數｜一般」切換
    座標軸標題：xLabel(橫軸，畫在刻度下方)、yLabel(縱軸，直書畫在刻度左邊)，可省略
    顏色請用 CSS 變數(例如 'var(--amber)')，切換主題時不必重畫。
    ========================================================================== */
@@ -130,10 +129,7 @@ const LTChart = (() => {
     const lblW = t => [...String(t)].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 10.5 : 6), 0) + 4;
     const LROW = 16, rows = [], refRow = new Map(), refLeft = new Map(), half = kind === 'bars' ? f.band / 2 : 0;
     const bx = b => [xPos(b.from) - half, xPos(b.to) + half], placed = [];
-    if (o._scaleBtns) {   // 左上角的「對數｜一般」切換鈕：前兩行標籤要避開
-      const sl = PAD.l + 6 + (o.title ? [...o.title].length * 13 + 6 : 0), sw = [sl - 4, sl + 84];
-      rows[0] = [sw]; rows[1] = [sw]; placed.push([sw[0], sw[1], PAD.t, PAD.t + 22]);
-    }   // 長條圖：區間包住頭尾兩根長條
+    // 長條圖：區間包住頭尾兩根長條
     [...(o.refX || []).map(r => ({ r, x: xPos(r.x) })), ...(o.bandX || []).map(r => ({ r, x: bx(r)[0] }))].filter(e => e.r.label).sort((a, b) => a.x - b.x).forEach(({ r, x }) => {
       // 靠右邊界放不下時，標籤改放在線的左邊；每一行記下已放的區間，找第一個不重疊的行
       const w = lblW(r.label), a = x + 4 + w > f.W - f.r ? x - 4 - w : x + 4, b = a + w;
@@ -185,38 +181,20 @@ const LTChart = (() => {
     svg.addEventListener('mouseleave', leave);
   }
 
-  // 縱軸刻度設定(true = 對數)：預設一般刻度，全站共用，記在 localStorage
-  // null = 使用者還沒選過：用各圖自己的預設(函式加上 logDefault = true 就預設對數，否則一般)
-  let logPref = null;
-  try { const v = localStorage.getItem('lt-scale'); logPref = v === 'log' ? true : v === 'lin' ? false : null; } catch (e) {}
-  const scaleBtns = (o, f) => {
-    const left = PAD.l + 6 + (o.title ? [...o.title].length * 13 + 6 : 0);
-    return `<div class="lt-scale" role="group" aria-label="縱軸刻度" style="left:${left}px;top:${PAD.t + 1}px">${[[true, '對數'], [false, '一般']].map(([v, t]) =>
-      `<button type="button" data-log="${v ? 1 : 0}" aria-pressed="${o._log === v}">${t}</button>`).join('')}</div>`;
-  };
-  function setScale(log) {
-    logPref = log;
-    try { localStorage.setItem('lt-scale', log ? 'log' : 'lin'); } catch (e) {}
-    document.querySelectorAll('.lt-scaled').forEach(e => { if (e._ltScale) line(e, e._ltScale); });
-  }
-
-  function render(el, o, kind, body, scaled) {
+  function render(el, o, kind, body) {
     watch(el, () => {
       const f = frame(el, o, kind);
       el.classList.add('lt-chart');
       el.innerHTML = `<svg width="${f.W}" height="${f.H}" viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${esc(o.label || '圖表')}">
         ${f.g}${body(f)}${refs(o, f, kind)}
         <line class="lt-cross" y1="${PAD.t}" y2="${f.H - f.pb}" stroke="var(--dim)" stroke-width="1" style="display:none"/>
-      </svg><div class="lt-tip"></div>${scaled ? scaleBtns(o, f) : ''}`;
-      if (scaled) el.querySelectorAll('.lt-scale button').forEach(b => { b.onclick = () => setScale(b.dataset.log === '1'); });
+      </svg><div class="lt-tip"></div>`;
       hover(el, o, f, kind);
     });
   }
 
   function line(el, o) {
-    const scaled = typeof o === 'function';
-    if (scaled) { el._ltScale = o; el.classList.add('lt-scaled'); const lg = logPref ?? !!o.logDefault; o = { ...o(lg), _scaleBtns: true, _log: lg }; }
-    else { delete el._ltScale; el.classList.remove('lt-scaled'); }
+    if (typeof o === 'function') o = o(true);   // 可用對數的圖：全站統一用對數刻度
     render(el, o, 'line', f => o.series.map(s => {
       const segs = []; let cur = [];
       s.y.forEach((v, i) => { if (Number.isFinite(v)) cur.push([f.X(f.xs[i]), f.Y(v)]); else if (cur.length) { segs.push(cur); cur = []; } });
@@ -237,7 +215,7 @@ const LTChart = (() => {
       const line = pts.map(p => p.join(',')).join(' '), y0 = f.L.Y(0);
       return (o.lower.fill ? `<polygon points="${pts[0][0]},${y0} ${line} ${pts[pts.length - 1][0]},${y0}" fill="${s.color}" fill-opacity=".12"/>` : '')
         + `<polyline points="${line}" fill="none" stroke="${s.color}" stroke-width="${s.width || 1.4}" stroke-linejoin="round"/>`;
-    }).join('') : ''), scaled);
+    }).join('') : ''));
   }
 
   function bars(el, o) {

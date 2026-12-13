@@ -479,7 +479,8 @@ window.LTRetire = (() => {
       .rt-wb{padding:20px 8px 28px !important;box-shadow:inset 0 0 0 5px var(--wb-frame),inset 0 0 0 6px var(--wb-frame2),0 20px 40px -30px var(--shadow);}
       .rt-wb .panel{padding:20px 9px 14px;}
       .rt-title{gap:8px;} .rt-title .ar{display:none;} .rt-title .big{width:52px;height:52px;margin-right:4px;}
-      .rt-hint{font-size:12px;} .rt-form label{font-size:13px;} .rt-wb .stat .l{font-size:12.5px;} .rt-wb table.stattable{font-size:12.5px;}
+      .rt-wb .rt-hint{font-size:12px;} .rt-wb .rt-form label{font-size:13px;} .rt-wb .stat .l{font-size:12.5px;} .rt-wb table.stattable{font-size:12.5px;} .rt-wb table.stattable th{font-size:12px;}
+      .rt-wb .rt-form .chk{min-height:44px;margin-top:0;} .rt-wb .rt-form .chk input{width:20px;height:20px;flex:0 0 20px;}
       .rt-advice{padding:8px 6px;font-size:13.5px;} .rt-advice td,.rt-advice th{white-space:normal !important;padding-left:5px !important;padding-right:5px !important;}
       #rtBonusAuto{white-space:nowrap;}
       /* 股票卡片：右邊放名稱與最新收盤 */
@@ -808,7 +809,6 @@ window.LTRetire = (() => {
       $('#rtBonus').placeholder = `自動 ${money(bonusAuto)}`;
       const sal1Auto = wageIn * 12 + bonusIn, sal1In = $('#rtSal1').value.trim() === '' ? sal1Auto : num('#rtSal1');
       $('#rtSal1').placeholder = `自動 ${money(sal1Auto)}`;
-      $('#rtSal1Hint').textContent = `空白 = 月薪 × 12 ＋ 年終 ＝ ${money(wageIn)} × 12 ＋ ${money(bonusIn)} ＝ ${money(sal1Auto)}`;
       const married = num('#rtMar') === 1, myAge = num('#rtAge');
       const tax = { married, depAges, myAge, deps: depAges.filter(a => a < 70).length, deps70: depAges.filter(a => a >= 70).length, self70: myAge >= 70 ? (married ? 2 : 1) : 0,
         item: num('#rtItem'), spec: num('#rtSpec'), basic: true, selfY: selfYear, sal1: Math.max(0, sal1In - selfYear), sal2: num('#rtSal2'), int: num('#rtInt') };
@@ -1031,12 +1031,12 @@ window.LTRetire = (() => {
       // 每年(或更頻繁)都有的大額支出(例如醫療)：不逐次畫線，從第一次到最後一次塗一塊淡色底、標一次名稱
       const bands = (P.other ? exps : []).map((e, i) => { const h = (EI[i].hits || []).filter(x => x.down >= 2e5); return e.every > 0 && e.every <= 1 && h.length ? { kind: e.kind, a0: h[0].age, a1: h[h.length - 1].age } : null; }).filter(Boolean);
       const ageX = a => R.ser.age[Math.max(0, Math.min(R.ser.age.length - 1, Math.round((a - P.age) * 12) - 1))];
-      LTChart.line($('#rtAsset'), Object.assign(log => ({ x: R.ser.age, xType: 'num', height: 300, xFmt: v => Math.floor(v) + ' 歲',
+      LTChart.line($('#rtAsset'), log => ({ x: R.ser.age, xType: 'num', height: 300, xFmt: v => Math.floor(v) + ' 歲',
         yFmt: v => wan(log ? 10 ** v : v), tipFmt: (sr, v) => wan(log ? 10 ** v : v), yTicks: log ? logTicks : undefined,
         refX: marks.map(m => ({ x: m.x, label: m.label, color: 'var(--up)' })), bandX: bands.map(b => ({ from: ageX(b.a0), to: ageX(b.a1 + 1), label: b.kind, color: 'var(--ma20)' })),
         points: [...marks.map(m => ({ x: m.x, y: log ? lg(m.v) : m.v, color: 'var(--up)' })), ...(dbl >= 0 ? [{ x: R.ser.age[dbl], y: log ? lg(R.ser.A[dbl]) : R.ser.A[dbl], color: 'var(--amber)', label: '💰 翻倍' }] : [])],
         series: [{ name: '資產(名目)', y: R.ser.A, color: 'var(--amber)', width: 2 }, { name: '資產(今天的幣值)', y: R.ser.real, color: 'var(--blue)', width: 1.6, dash: '5 3' }]
-          .map(x => ({ ...x, y: log ? x.y.map(lg) : x.y })) }), { logDefault: true }));   // 資產跨好幾個數量級，預設對數刻度
+          .map(x => ({ ...x, y: log ? x.y.map(lg) : x.y })) }));   // 資產跨好幾個數量級，用對數刻度
       // 現金流量：流入往上、流出往下，每年合計(今天的幣值)
       const rr = R.rows, d = r => infAt(r.age);
       const CF = [['自己的錢(付定額、自提、不動用股票的支出)', 'inc', 'var(--blue)', 1], ['年終加碼', 'bonus', 'var(--ma5)', 1], ['稅後配息', 'div', 'var(--amber)', 1], ['勞保勞退月領', 'other', 'var(--ma20)', 1], ['勞保一次領', 'liLump', 'var(--ma10)', 1], ['勞退一次領', 'lpLump', 'var(--ma10)', 1], ['賣股票', 'sellIn', 'var(--ma240)', 1], ['缺口(要另外準備)', 'gap', 'var(--up)', 1],

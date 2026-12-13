@@ -32,7 +32,7 @@ window.LTMargin = (() => {
     legend.innerHTML = LTChart.legend(ss);
   }
 
-  // 訊號總覽：加權指數(可切換對數)與訊號日，下方是單日融資金額 z
+  // 訊號總覽：加權指數(對數刻度)與訊號日，下方是單日融資金額 z
   function overview(div, B) {
     LTChart.line(div, log => {
       const tf = v => log ? Math.log10(v) : v;

@@ -83,7 +83,7 @@
     return rows;
   }
   /* 累積報酬(上)與回撤(下)畫在同一張圖：navs = { key: 淨值 }，meta = { key: { name, color } }，main = 主角(線條較粗)；xFmt 可省略(預設只標年份)
-     縱軸刻度由圖左上角的「對數｜一般」切換(LTChart，全站共用) */
+     縱軸固定用對數刻度(LTChart 全站統一) */
   function navCharts({ d, i0, navs, meta, main, chart, legend, xFmt: xf }) {
     const keys = Object.keys(meta), n = navs[keys[0]].length;
     const step = Math.max(1, Math.floor(n / 700)), idx = [];
