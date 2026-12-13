@@ -393,7 +393,7 @@ window.LTRetire = (() => {
     return { rows, ser, depleted, final: A, Aret: tRet > 0 ? ser.A[tRet - 1] : P.A0, lpM, LbRet, lpStart, lpYrs, lpLump, lpToday: lpM / (1 + P.inf) ** (lpStart - P.age), contrib };
   }
   /* ---------- 畫面(白板手繪風) ---------- */
-  const DEFAULT_ROWS = [['0050', 0, 10000], ['0056', 0, 0], ['00981A', 0, 0], ['2330', 0, 0]].map(([code, qty, dca]) => ({ code, qty, unit: 'lot', dca, day: 5, re: 'pay', dip: 10, dipAmt: dca }));
+  const DEFAULT_ROWS = [['0050', 0, 10000], ['2330', 0, 0]].map(([code, qty, dca]) => ({ code, qty, unit: 'lot', dca, day: 5, re: 'pay', dip: 10, dipAmt: dca }));
   const ROUGH = '<svg class="wb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="rtRough"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>';
   const ARROW = '<svg viewBox="0 0 64 30" aria-hidden="true"><path d="M3 22 C 18 6, 38 4, 56 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M47 7 L57 14 L46 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 L14.6 9 L21.5 9.4 L16.1 13.7 L18 20.6 L12 16.7 L6 20.6 L7.9 13.7 L2.5 9.4 L9.4 9 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -430,6 +430,7 @@ window.LTRetire = (() => {
     .rt-title h2{margin:0;font-family:var(--wb-font);font-weight:400;font-size:clamp(28px,3vw,38px);position:relative;}
     .rt-title h2 span{color:var(--amber);}
     .rt-title .ar{width:64px;height:30px;color:var(--amber);transform:rotate(8deg);}
+    .rt-title h2{white-space:nowrap;} .rt-mob{display:none;}
     .rt-wb h3{font-family:var(--wb-font);font-weight:400;font-size:22px;text-transform:none;letter-spacing:0;color:var(--wb-ink);margin:0 0 12px;display:flex;align-items:center;gap:8px;}
     .rt-wb h3 svg{width:20px;height:20px;color:var(--amber);filter:url(#rtRough);flex:0 0 20px;}
     .rt-wb h4.subhead{font-family:var(--wb-font);font-weight:400;font-size:17px;margin:18px 0 10px;}
@@ -474,6 +475,21 @@ window.LTRetire = (() => {
       #rtExp td.c-na{display:none;}
       #rtTaxInfo td,#rtTaxInfo th{white-space:normal !important;padding-left:6px !important;padding-right:6px !important;}
       #rtExp td[data-l="幾歲"] input{width:70% !important;display:inline-block;}
+      /* 版面放大：白板外框與區塊內距縮小，字大一點 */
+      .rt-wb{padding:20px 8px 28px !important;box-shadow:inset 0 0 0 5px var(--wb-frame),inset 0 0 0 6px var(--wb-frame2),0 20px 40px -30px var(--shadow);}
+      .rt-wb .panel{padding:20px 9px 14px;}
+      .rt-title{gap:8px;} .rt-title .ar{display:none;} .rt-title .big{width:52px;height:52px;margin-right:4px;}
+      .rt-hint{font-size:12px;} .rt-form label{font-size:13px;} .rt-wb .stat .l{font-size:12.5px;} .rt-wb table.stattable{font-size:12.5px;}
+      .rt-advice{padding:8px 6px;font-size:13.5px;} .rt-advice td,.rt-advice th{white-space:normal !important;padding-left:5px !important;padding-right:5px !important;}
+      #rtBonusAuto{white-space:nowrap;}
+      /* 股票卡片：右邊放名稱與最新收盤 */
+      #rtRows .c-code .rt-nm{display:none;} #rtRows td.c-nm::before{display:none !important;} #rtRows td.c-nm{align-self:center;font-size:13px;color:var(--dim);} #rtRows .rt-mob{display:inline;} #rtRows div.rt-mob{display:block;font-size:14px;margin-bottom:2px;}
+      /* 跌深加碼試算：一檔一張卡片，直向排列 */
+      .rt-bt thead{display:none;} .rt-bt,.rt-bt tbody,.rt-bt tr,.rt-bt td{display:block;width:100%;box-sizing:border-box;}
+      .rt-bt tr{padding:8px 0;border-bottom:1px dashed var(--wb-line);}
+      .rt-bt td{display:flex;justify-content:space-between;gap:10px;border:none !important;padding:2px 4px !important;text-align:right;}
+      .rt-bt td.l{font-weight:600;text-align:left;}
+      .rt-bt td[data-l]::before{content:attr(data-l);color:var(--dim);text-align:left;}
     }
     .rt-how{color:var(--dim);white-space:normal !important;font-size:12.5px;}
     .rt-taxdue td{background:rgba(240,180,41,.2);}
@@ -587,7 +603,7 @@ window.LTRetire = (() => {
           <div><label>預計退休年齡</label><input type="number" id="rtRet" min="30" max="85" value="65"></div>
           <div><label>規劃到幾歲</label><input type="number" id="rtEnd" min="60" max="110" value="90"></div>
           <div><label>退休後每月花費(今天的幣值，元)</label><input type="number" id="rtSpend" min="0" step="1000" value="40000"></div>
-          <div><label>預期股票年化總報酬(%)</label><input type="number" id="rtR" min="-5" max="30" step="0.1" value="8"><div class="rt-hint" id="rtRHint"></div></div>
+          <div><label>預期股票年化總報酬(%)</label><input type="number" id="rtR" min="-5" max="30" step="0.1" value="8"></div>
           <div><label>通膨(%/年)</label><input type="number" id="rtInf" min="0" max="10" step="0.1" value="2"></div>
         </div>
         <div id="rtNow" style="margin-top:14px"></div>
@@ -608,7 +624,7 @@ window.LTRetire = (() => {
         <p class="rt-hint" style="margin-top:6px">各項扣除額的條件與每年金額，請看<a href="https://www.etax.nat.gov.tw/" target="_blank" rel="noopener">財政部稅務入口網</a>(綜合所得稅)。</p>
         <div id="rtTaxInfo" style="margin-top:10px"></div>
         <div id="rtTaxAdvice" style="margin-top:10px"></div>
-        <div class="rt-form" style="margin-top:16px"><div style="grid-column:1/-1"><label class="chk" style="margin-top:0"><input type="checkbox" id="rtOther" checked>納入其他規劃：勞保勞退、大筆支出</label><div class="rt-hint">不勾就只算股票和年終加碼：退休後每月花費全部從股票付，沒有勞保勞退月領與大筆支出。</div></div></div>
+        <div class="rt-form" style="margin-top:16px"><div style="grid-column:1/-1"><label class="chk" style="margin-top:0"><input type="checkbox" id="rtOther"${matchMedia('(max-width:600px)').matches ? '' : ' checked'}>納入其他規劃：勞保勞退、大筆支出</label><div class="rt-hint">不勾就只算股票和年終加碼：退休後每月花費全部從股票付，沒有勞保勞退月領與大筆支出。</div></div></div>
         <div id="rtOtherBody">
         <h4 class="subhead">${ICON('piggy')} 勞保(勞工保險老年年金)</h4>
         <div class="rt-form rt-six">
@@ -659,7 +675,7 @@ window.LTRetire = (() => {
     function drawRows() {
       $('#rtRows').innerHTML = `<thead><tr><th>股票(代號或名稱)</th><th>最新收盤(元)</th><th colspan="2">目前庫存</th><th>每月定額(元)</th><th>扣款日</th><th>配息再投入</th><th>跌深加碼</th><th></th></tr></thead><tbody>${rows.map((r, i) => `
         <tr><td class="c-code" data-l="股票" style="min-width:110px"><input list="rtList" data-k="code" data-i="${i}" value="${esc(r.code)}"><div class="rt-px rt-nm${byCode[r.code] ? '' : ' warn'}">${esc(byCode[r.code]?.name || '找不到這檔')}</div></td>
-        <td class="nm c-nm" data-l="最新收盤(元)">${byCode[r.code] ? money2(byCode[r.code].close) : '—'}</td>
+        <td class="nm c-nm" data-l="最新收盤(元)"><div class="rt-mob rt-nm${byCode[r.code] ? '' : ' warn'}">${esc(byCode[r.code]?.name || '找不到這檔')}</div><span class="rt-mob">收盤 </span>${byCode[r.code] ? money2(byCode[r.code].close) : '—'}<span class="rt-mob"> 元</span></td>
         <td data-l="目前庫存" style="width:90px"><input type="number" min="0" step="1" data-k="qty" data-i="${i}" value="${r.qty}"><div class="rt-px rt-mv" data-mv="${i}">${mvOf(r)}</div></td>
         <td data-l="單位" style="width:100px"><select data-k="unit" data-i="${i}"><option value="lot"${r.unit === 'lot' ? ' selected' : ''}>張</option><option value="sh"${r.unit === 'sh' ? ' selected' : ''}>股(零股)</option></select></td>
         <td data-l="每月定額(元)" style="width:110px"><input type="number" min="0" step="1000" data-k="dca" data-i="${i}" value="${r.dca}"></td>
@@ -790,7 +806,6 @@ window.LTRetire = (() => {
       // 年終獎金：空白 = 月薪 × 2 個月
       const bonusAuto = wageIn * 2, bonusIn = $('#rtBonus').value.trim() === '' ? bonusAuto : num('#rtBonus');
       $('#rtBonus').placeholder = `自動 ${money(bonusAuto)}`;
-      $('#rtBonusAuto').textContent = `空白 = 月薪 × 2 個月 ＝ ${money(bonusAuto)}`;
       const sal1Auto = wageIn * 12 + bonusIn, sal1In = $('#rtSal1').value.trim() === '' ? sal1Auto : num('#rtSal1');
       $('#rtSal1').placeholder = `自動 ${money(sal1Auto)}`;
       $('#rtSal1Hint').textContent = `空白 = 月薪 × 12 ＋ 年終 ＝ ${money(wageIn)} × 12 ＋ ${money(bonusIn)} ＝ ${money(sal1Auto)}`;
@@ -815,9 +830,6 @@ window.LTRetire = (() => {
       const BT = backtest(holds, D, TX, { start: tenY, feeRate, bondOver, tax });
       // 預期總報酬已含配息；其中以配息發放的比例(殖利率)用目前組合近十年平均，只影響補充保費、所得稅與配息夠不夠花
       const Y3 = tenYear(holds, D, L.asof), yld = Number.isFinite(Y3.y) ? Y3.y : 0;
-      const rHigh = Y3.r > 0.1 || num('#rtR') > 10, note3 = [Y3.short.length ? `${Y3.short.join('、')} 上市未滿十年，用上市以來` : '', Y3.skip.length ? `${Y3.skip.join('、')} 上市未滿一年不計` : ''].filter(Boolean).join('；');
-      $('#rtRHint').className = 'rt-hint' + (rHigh ? ' warn' : '');
-      $('#rtRHint').textContent = `近十年年化 ${pct(Y3.r)}(含息)${note3 ? `(${note3})` : ''}；過去 ${BT ? BT.yrs.toFixed(0) : '—'} 年照目前設定定期定額，時間加權年化 ${BT ? pct(BT.cagr) : '—'}${rHigh ? '。過去報酬偏高，不宜直接當長期假設，建議 5～8%' : ''}`;
       // 每月定期定額 = 各檔定額合計 ＋ 過去十年跌深加碼平均每月多扣的金額
       const dcaSum = holds.reduce((a, h) => a + h.dca, 0), dipM = BT ? Math.round(BT.dipMonthly) : 0;
       const dcaM = dcaSum + dipM;
@@ -860,11 +872,11 @@ window.LTRetire = (() => {
     // 跌深加碼的過去十年試算：每一筆加碼買進到今天的價值與年化報酬，對照同期間一般定額
     function drawExtraBT(sel, X, yrs, title, lbl, none) {
       if (!X || !X.rows.length) { $(sel).innerHTML = none ? `<p class="rt-hint" style="margin-top:6px">${none}</p>` : ''; return; }
-      const td = v => `<td>${money(v)}</td>`, gain = x => x.inv ? x.val / x.inv - 1 : NaN;
-      const row = (k, x, cmp) => `<tr><td class="l">${k}</td><td>${x.n}</td>${td(x.inv)}${td(x.val)}<td class="${x.val >= x.inv ? 'up' : 'down'}">${x.n ? pct(gain(x)) : '—'}</td><td${x.n && cmp && cmp.n && x.irr > cmp.irr ? ' class="rt-win" title="加碼年化高於一般定額"' : ''}>${x.n ? pct(x.irr) : '—'}</td><td>${cmp && cmp.n ? pct(cmp.irr) : '—'}</td></tr>`;
+      const td = (v, l) => `<td data-l="${l}">${money(v)}</td>`, gain = x => x.inv ? x.val / x.inv - 1 : NaN;
+      const row = (k, x, cmp) => `<tr><td class="l">${k}</td><td data-l="加碼次數">${x.n}</td>${td(x.inv, '加碼投入(元)')}${td(x.val, '到今天的價值(元)')}<td data-l="累積報酬" class="${x.val >= x.inv ? 'up' : 'down'}">${x.n ? pct(gain(x)) : '—'}</td><td data-l="加碼年化(IRR)"${x.n && cmp && cmp.n && x.irr > cmp.irr ? ' class="rt-win" title="加碼年化高於一般定額"' : ''}>${x.n ? pct(x.irr) : '—'}</td><td data-l="${lbl[1]}">${cmp && cmp.n ? pct(cmp.irr) : '—'}</td></tr>`;
       const T = X.tot, D0 = X.dca, diff = T.irr - D0.irr;
       $(sel).innerHTML = `<h4 class="subhead" style="margin-top:6px">${ICON('chart')} ${title}：過去 ${yrs.toFixed(0)} 年照目前設定的試算</h4>
-        <div class="tablewrap"><table class="stattable" style="max-width:860px"><thead><tr><th class="l">${lbl[0]}</th><th>加碼次數</th><th>加碼投入(元)</th><th>到今天的價值(元)</th><th>累積報酬</th><th>加碼年化(IRR)</th><th>${lbl[1]}</th></tr></thead><tbody>
+        <div class="tablewrap"><table class="stattable rt-bt" style="max-width:860px"><thead><tr><th class="l">${lbl[0]}</th><th>加碼次數</th><th>加碼投入(元)</th><th>到今天的價值(元)</th><th>累積報酬</th><th>加碼年化(IRR)</th><th>${lbl[1]}</th></tr></thead><tbody>
         ${X.rows.map(r => row(`${esc(r.code)} ${esc(r.name)}(${lbl[2](r)})`, r, r.dca)).join('')}
         ${X.rows.length > 1 ? row('<b>合計</b>', T, D0) : ''}
         </tbody></table></div>
@@ -923,7 +935,6 @@ window.LTRetire = (() => {
           <div class="stat"><div class="v">${money(F.G)}</div><div class="l">未來一年預估配息(稅前)<br>只算目前持股 ${money(F.G0)}，殖利率 ${pct(mv ? F.G0 / mv : NaN, 2)}</div></div>
           <div class="stat"><div class="v">${money(F.nhi)}</div><div class="l">未來一年二代健保補充保費</div></div>
           <div class="stat"><div class="v ${F.tax < 0 ? 'rt-ok' : ''}">${money(F.tax)}</div><div class="l">未來一年因配息多繳的所得稅<br>${F.tax < 0 ? '負數 = 可以退稅' : '合併、分開計稅取較省者'}</div></div>
-          <div class="stat key"><div class="v" style="color:var(--amber)">${money(F.net / 12)}</div><div class="l">未來一年平均每月實領(稅後)<br>一年 ${money(F.net)}</div></div>
         </div>
         <div style="margin:14px 0 4px;font-size:12px;color:var(--dim)">未來一年配息來源</div>
         <div class="rt-src">${seg.map((v, k) => v > 0 ? `<i style="width:${v / tot * 100}%;background:${segC[k]}" title="${segN[k]} ${money(v)}"></i>` : '').join('')}</div>
@@ -935,8 +946,9 @@ window.LTRetire = (() => {
             <td>${money(e.nhi)}</td><td>${money(e.tax)}</td><td><b>${money(e.net)}</b></td></tr>`).join('') || '<tr><td colspan="11">沒有配息</td></tr>'}
         </tbody></table></div>
         <p class="note">「實際」用<b>目前輸入的股數</b>算最近一年真正的除息與發放(每股金額是實際配發)。「預估」是去年同期 ＋ 1 年(標「已公告」的是投信已公布的金額)，股數用目前持有，再加上接下來每月扣款日的定期定額${$('#rtOther').checked && num('#rtBonusAmt') > 0 ? '、領年終那個月的加碼(依各檔定額比例分配)' : ''}${rows.some(r => (r.re || 'pay') !== 'none') ? '與配息再投入' : ''}買進的整數股(用最新收盤價、扣手續費，不含跌深加碼)，除息日前一天持有的才領得到。所得稅是「有這些配息」和「沒有這些配息」的稅額差，兩段各算一年，依股利與國內利息的比例分攤到每一次。</p>`;
-      LTChart.bars($('#rtCal'), { x: months.map(m => m.replace('-', '/')), xAll: true, xFmt: v => v, height: 230, title: '每月實領(依發放月份，稅後)',
-        refX: [{ x: a.replace('-', '/'), label: '今天', color: 'var(--dim)' }],
+      const wide = $('#rtCal').clientWidth > 560;   // 手機：月份刻度只標幾個，「今天」寫進標題，不和標題重疊
+      LTChart.bars($('#rtCal'), { x: months.map(m => m.replace('-', '/')), xAll: wide, xFmt: v => v, height: 230, title: wide ? '每月實領(依發放月份，稅後)' : '每月實領(稅後，虛線 = 今天)',
+        refX: [{ x: a.replace('-', '/'), label: wide ? '今天' : '', color: 'var(--dim)' }],
         series: [{ name: '最近一年(實際)', y: months.map(m => by(P.list, m)), color: 'var(--blue)' }, { name: '未來一年(預估)', y: months.map(m => by(F.list, m)), color: 'var(--amber)' }], yFmt: v => wan(v) });
     }
 
