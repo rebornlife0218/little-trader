@@ -1,4 +1,4 @@
-/* ETF › 存股退休計算機(etf/retire；本機獨立測試頁 web/dev/stock-retire.html 不進版控)
+/* 存股退休計算機 › 退休試算(retire/calc；側欄最上面的獨立區塊；本機獨立測試頁 web/dev/stock-retire.html 不進版控)
    輸入多檔股票與數量(張或股)、每月定期定額、配息再投入方式、報稅條件；輸出：
    一、領息時程：最近一年實際配息＋未來一年預估(去年同期 +1 年，已公告的用公告值；股數含接下來的定期定額與配息再投入)，配息來源拆成股利、利息、免稅、海外，算二代健保與所得稅
    二、退休規劃：年齡、退休後花費、預期總報酬(預設 7%，含配息；配息比例用目前組合近十年殖利率)、通膨；每月定期定額用上面各檔合計 ＋ 跌深加碼平均；退休前、退休後每年表
@@ -1049,8 +1049,12 @@ window.LTRetire = (() => {
   return { mount, schedule, backtest, plan, parts, extraTax, laborIns, tenYear, expenseFlows };
 })();
 
-// 網站頁面：ETF › 存股退休計算機(etf/retire)；資料集 stock_retire(本機 PostgreSQL，手動 python pipeline/run_local.py stock_retire 更新)
-if (typeof LT !== 'undefined') LT.register({   // 本機獨立測試頁沒有載入 app.js(LT)
-  section: 'etf', key: 'retire', name: '存股退休計算機', desc: '輸入持股與定期定額，推估每月領息、報稅方式與退休資產撐到幾歲',
-  async mount(el) { await LTRetire.mount(el, f => LT.loadJSON('stock_retire', f).then(r => r.data)); },
-});
+// 網站頁面：側欄最上面的「存股退休計算機」區塊 › 退休試算(retire/calc)；資料集 stock_retire(本機 PostgreSQL，手動 python pipeline/run_local.py stock_retire 更新)
+if (typeof LT !== 'undefined') {   // 本機獨立測試頁沒有載入 app.js(LT)
+  LT.register({
+    section: 'retire', key: 'calc', name: '退休試算', desc: '輸入持股與定期定額，推估每月領息、報稅方式與退休資產撐到幾歲',
+    async mount(el) { await LTRetire.mount(el, f => LT.loadJSON('stock_retire', f).then(r => r.data)); },
+  });
+  // 舊網址 etf/retire(第一版放在 ETF 區塊)轉到新位置
+  LT.register({ section: 'etf', key: 'retire', name: '存股退休計算機', hidden: true, redirect: true, mount() { LT.go('retire/calc', { replace: true }); } });
+}

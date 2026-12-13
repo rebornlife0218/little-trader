@@ -33,7 +33,7 @@ web/                                網站(部署時整個資料夾就是網站�
     etf/save.js                     ETF：ETF大禮包 › 怎麼存ETF(常存 ETF 比較、配息課稅試算、0050 vs 勞退基金)
     etf/research.js                 ETF：ETF研究(目錄頁：投資方式、主動式 ETF 分組的研究卡片；A 系列 ETF 跟單用資料集 etf_research，績效統計共用 tw-strategy.js 的 LTTW)
     etf/etf.js                      ETF：ETF大禮包 › 即將發行ETF
-    stock/retire.js                 ETF：存股退休計算機(etf/retire；白板手繪風，LTRetire)：輸入 ETF 或個股的持股與定期定額、配息再投入、跌深加碼；一、領息時程(最近一年實際＋未來一年預估，拆配息來源、算二代健保與所得稅)，二、退休規劃(年齡、花費、預期總報酬、通膨)，三、其他規劃(報稅方式建議：股利合併／分開 × 夫妻薪資合併／分開，勞保勞退一次領或月領，大筆支出的頭期與月付資金來源)，四、依預期報酬逐月推估資產與每年現金流量(大額支出標線、每年都有的支出塗淡色底、資產第一次達到投入本金 2 倍標記；資產圖預設對數刻度)；輸入有範圍檢查(負數、亂碼、超出範圍跳提示並自動修正)，持股、大筆支出、受扶養親屬各最多 10 筆；檔案放在 modules/stock/ 但註冊在 ETF 區塊
+    stock/retire.js                 存股退休計算機(側欄最上面的獨立區塊 retire，頁面 retire/calc「退休試算」；舊網址 etf/retire 自動轉過去；白板手繪風，LTRetire)：輸入 ETF 或個股的持股與定期定額、配息再投入、跌深加碼；一、領息時程(最近一年實際＋未來一年預估，拆配息來源、算二代健保與所得稅)，二、退休規劃(年齡、花費、預期總報酬、通膨)，三、其他規劃(報稅方式建議：股利合併／分開 × 夫妻薪資合併／分開，勞保勞退一次領或月領，大筆支出的頭期與月付資金來源)，四、依預期報酬逐月推估資產與每年現金流量(大額支出標線、每年都有的支出塗淡色底、資產第一次達到投入本金 2 倍標記；資產圖預設對數刻度)；輸入有範圍檢查(負數、亂碼、超出範圍跳提示並自動修正)，持股、大筆支出、受扶養親屬各最多 10 筆
     stock/disposition.js            股票 · 台股 · 策略 › 處置股(台股策略目錄頁的「處置股」分組，項目定義在 window.LTDisp，網址 stock/tw-strategy/disp-intro、disp-kbar、disp；舊網址 stock/disposition/<intro|kbar|strategy> 由隱藏頁面轉址)：處置股介紹 = 處置條件與處置措施、新制說明、處置期間表現，資料集 disposition；處置期間的 K 棒 = 處置前後五個時點收紅 K / 黑 K 的比例，資料集 tw_research 的 disp_kbar.json，畫面在 LTTWR.dispKbar；處置股策略 = 回測與報告，資料集 tw_research 的 disp.json，畫面在 tw-research.js 的 LTTWR.disp)
     stock/tw.js                     股票 · 台股：舊網址 stock/daytrade-overnight 轉到台股策略(隔日沖已改成策略目錄頁的「隔日沖」分組，建置中)
     stock/tw-strategy.js            股票 · 台股：策略回測(目錄頁：做多、做空、處置股(disposition.js 的 LTDisp)、隔日沖(建置中)分組；做多：低波動選股、融資都沒退，算我輸嗎(需要密碼)；做空：大盤跌個股逆勢漲就是欠踹；一律和 0050 比較；資料集 tw_strategy)；績效統計與圖表函式以 window.LTTW 共用給 tw-research.js
@@ -253,7 +253,7 @@ wrangler.toml、package.json         Cloudflare 設定(D1 綁定、Firebase 專�
 - 處置股的加權指數讀 data 分支的 `indices/TAIEX.json`(GitHub Actions 週一~五 18:30 更新)。
 - 只發佈回測結果，不發佈原始股價。
 - etf_research(ETF研究)不在排程裡：研究在本機的研究資料夾計算(不在 repo 內)，研究改版後執行 `python pipeline/run_local.py etf_research`(轉檔、發佈到 data 分支並重新部署)。
-- stock_retire(ETF › 存股退休計算機)不在排程裡：要更新股價與配息時執行 `python pipeline/run_local.py stock_retire`(產生、發佈到 data 分支並重新部署，約 6 分鐘)。
+- stock_retire(存股退休計算機)不在排程裡：要更新股價與配息時執行 `python pipeline/run_local.py stock_retire`(產生、發佈到 data 分支並重新部署，約 6 分鐘)。
 - tw_gap(台股其他研究「跳空與隔夜報酬」)不在排程裡：研究在本機的研究資料夾計算，研究改版後執行 `python pipeline/run_local.py tw_gap`。另外成一個資料集、不放進 tw_research，因為 tw_research 每天由排程整個資料夾發佈，放在裡面會被覆蓋。
 - tw_dip(台股其他研究「大跌後抄底選股」)的研究同 tw_gap，不在排程裡(排程只跑 tw_dip:live 更新近期明細的報酬)：出現新的融資大減訊號或研究改版時，先在研究資料夾依序重跑(建資料、分析、十分位、回測、交易明細、補充)，更新 README 與 tw_dip/reports/dip.md，再執行 `python pipeline/run_local.py tw_dip`。
 - tw_msci(台股其他研究「MSCI 指數調整」)同 tw_gap，不在排程裡：MSCI 調整後在研究資料夾依序重跑(名單、分析、圖)，更新 README 與 tw_msci/reports/msci.md，再執行 `python pipeline/run_local.py tw_msci`。
