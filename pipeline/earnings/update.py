@@ -3,13 +3,21 @@
   - 來源：Nasdaq Earnings Calendar API、Nasdaq Economic Calendar API(各每天一次請求)
   - 經濟數據只留 ECON 列出的項目(美國重要數據與 FOMC、歐洲央行、日本央行的利率會議)，時間是美東時間；
     Economic Calendar 的 date 參數回傳的是「前一天」的事件(2025/12/10 的 FOMC 要查 12/11)，所以查 D+1 當作 D 的事件
+  - 台灣只放景氣燈號與出口：公布時間取自主計總處「國家統計發布時間表」(國發會的景氣對策信號、財政部的海關進出口貿易初步統計，
+    台灣時間 16:00)，公布後的數值取自國發會「景氣指標及燈號」開放資料(data.gov.tw 6099)與財政部統計處的進出口貿易值(百萬美元)；
+    台灣的資料抓不到時只印警告、不影響其他資料
   - 川習會這類重大事件不在這裡，寫在網頁程式(web/modules/other/calendar.js 的 BIG)
   - 已公布的公司有實際 EPS 與驚喜幅度(% Surprise)；未公布的有市場預估 EPS
   - 日期以美東時間計算；盤前 BMO = 開盤(美東 9:30)前公布，盤後 AMC = 收盤(16:00)後公布
 排程：.github/workflows/data-earnings.yml；本機手動：python pipeline/earnings/update.py
 """
+import csv
+import io
+import json
+import re
 import sys
 import time
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -25,6 +33,14 @@ ECON_API = 'https://api.nasdaq.com/api/calendar/economicevents'
 HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
            'Accept': 'application/json, text/plain, */*', 'Origin': 'https://www.nasdaq.com', 'Referer': 'https://www.nasdaq.com/'}
 NY = ZoneInfo('America/New_York')
+TW = ZoneInfo('Asia/Taipei')
+# 台灣：國家統計發布時間表(機關代碼, 項目名稱) → 事件名稱
+TW_CAL = 'https://www.stat.gov.tw/News_NoticeCalendar.aspx'
+TW_ITEMS = {('A41000000G', '景氣指標－景氣對策信號'): 'light', ('A07000000D', '海關進出口貿易初步統計'): 'export'}
+TW_NAME = {'light': '台灣景氣燈號', 'export': '台灣出口'}
+NDC_DATASET = 'https://data.gov.tw/api/v2/rest/dataset/6099'
+MOF_TRADE = ('https://web02.mof.gov.tw/njswww/webMain.aspx?sys=220&ym=9000&kind=21&type=4&funid=i8101&cycle=41'
+             '&outmode=12&compmode=00&outkind=1&fld0=1&codlst0=11001001&utf=1')
 TIME = {'time-pre-market': 'bmo', 'time-after-hours': 'amc'}
 # 經濟數據：(國家, Nasdaq 的事件名稱) → (類別, 中文名稱)；類別 econ = 美國經濟數據、fomc = FOMC、cb = 歐洲央行與日本央行
 ECON = {
@@ -111,6 +127,77 @@ def fetch_econ(d, retries=3):
     return sorted(out.values(), key=lambda e: (e['t'] or '99:99', e['n']))
 
 
+def tw_schedule(months):
+    """國家統計發布時間表：months 是 [(西元年, 月)]；每次查詢回傳從查詢月份起 12 個月，第 0 欄就是查詢的月份。
+    回傳 [(台灣發布時間 datetime, 項目 light/export, 資料期 (西元年, 月))]"""
+    out = set()
+    for y, m in months:
+        for dept in {d for d, _ in TW_ITEMS}:
+            r = requests.get(TW_CAL, params={'n': 3724, 'page': 1, 'PageSize': 500, 'year': y, 'month': m, 'Dept': dept, 'IsControl': 1},
+                             headers={'User-Agent': HEADERS['User-Agent']}, timeout=30)
+            r.raise_for_status()
+            i = r.text.find('VueData')
+            data, _ = json.JSONDecoder().raw_decode(r.text[r.text.find('=', i) + 1:].lstrip())
+            for it in data.get('list') or []:
+                key = TW_ITEMS.get((dept, (it.get('name') or '').strip()))
+                cells = it.get('timedatas') or []
+                if not key or not cells or not cells[0]:
+                    continue
+                for c in cells[0]:   # 第 0 欄 = 查詢的月份
+                    day, hm, per = str(c.get('date') or ''), str(c.get('time') or ''), re.sub(r'\D', '', str(c.get('notice') or ''))
+                    if not (day.isdigit() and re.fullmatch(r'\d{1,2}:\d{2}', hm) and len(per) == 5):
+                        continue   # 「5日以前」這類沒有確定日期的略過
+                    hh, mm = map(int, hm.split(':'))
+                    out.add((datetime(y, m, int(day), hh, mm, tzinfo=TW), key, (int(per[:3]) + 1911, int(per[3:]))))
+            time.sleep(1)
+    return sorted(out)
+
+
+def tw_values():
+    """{('light', (年, 月)): '40 分 紅燈', ('export', (年, 月)): '927.3 億美元(年增 +12.3%)'}"""
+    vals = {}
+    meta = requests.get(NDC_DATASET, headers={'User-Agent': HEADERS['User-Agent']}, timeout=30).json()['result']
+    url = next(d['resourceDownloadUrl'] for d in meta['distribution'] if (d.get('resourceFormat') or '').upper() == 'ZIP')
+    z = zipfile.ZipFile(io.BytesIO(requests.get(url, headers={'User-Agent': HEADERS['User-Agent']}, timeout=60).content))
+    for info in z.infolist():
+        raw = z.read(info)
+        text = raw.decode('utf-8-sig', errors='ignore')
+        if not text or '景氣對策信號綜合分數' not in text.splitlines()[0]:
+            continue   # 只要「景氣指標與燈號.csv」
+        for row in csv.DictReader(io.StringIO(text)):
+            d, score, light = row.get('Date') or '', (row.get('景氣對策信號綜合分數') or '').strip(), (row.get('景氣對策信號') or '').strip()
+            if len(d) == 6 and score not in ('', '-') and light not in ('', '-'):
+                vals[('light', (int(d[:4]), int(d[4:])))] = f'{score} 分 {light}燈'   # 燈號：紅、黃紅、綠、黃藍、藍
+    text = requests.get(MOF_TRADE, headers={'User-Agent': HEADERS['User-Agent']}, timeout=60).content.decode('utf-8-sig')
+    exp = {}
+    for row in csv.reader(io.StringIO(text)):
+        m = re.fullmatch(r'(\d+)年\s*(\d+)月', (row[0] if row else '').strip())
+        if m and len(row) >= 3:
+            exp[(int(m.group(1)) + 1911, int(m.group(2)))] = float(row[2])   # 出口總值(百萬美元)
+    for (y, m), v in exp.items():
+        ly = exp.get((y - 1, m))
+        vals[('export', (y, m))] = f'{v / 100:,.1f} 億美元' + (f'(年增 {(v / ly - 1) * 100:+.1f}%)' if ly else '')
+    return vals
+
+
+def tw_events(dates):
+    """dates(美東日期字串)期間內的台灣景氣燈號與出口：{美東日期: [事件]}；時間換成美東 HH:MM"""
+    first, last = datetime.fromisoformat(dates[0]).date(), datetime.fromisoformat(dates[-1]).date()
+    months = sorted({(d.year, d.month) for d in (first - timedelta(days=1), last + timedelta(days=1))})
+    sched = tw_schedule(months)
+    vals = tw_values()
+    out = {}
+    for when, key, (y, m) in sched:
+        et = when.astimezone(NY)
+        d = et.date().isoformat()
+        if d not in dates:
+            continue
+        prev = (y, m - 1) if m > 1 else (y - 1, 12)
+        out.setdefault(d, []).append({'k': 'econ', 'n': f'{TW_NAME[key]}({m} 月)', 't': et.strftime('%H:%M'),
+                                      'v': [[vals.get((key, (y, m))), None, vals.get((key, prev))]]})
+    return out
+
+
 def clean(row):
     cap = money(row.get('marketCap'))
     return {
@@ -143,6 +230,12 @@ def main():
         events[d] = fetch_econ(day)
         print(f'{d}：{len(days[d])} 家財報、{len(events[d])} 項經濟數據')
         time.sleep(1)
+    try:
+        for d, evs in tw_events(weeks['prev'] + weeks['this'] + weeks['next']).items():
+            events[d] = sorted(events.get(d, []) + evs, key=lambda e: (e['t'] or '99:99', e['n']))
+            print(f'{d}：台灣 {", ".join(e["n"] for e in evs)}')
+    except Exception as e:  # noqa: BLE001
+        print(f'台灣景氣燈號、出口抓取失敗(略過)：{e!r}', file=sys.stderr)
     out = dataset_dir(DATASET)
     write_json(out / 'earnings.json', {'today': today.isoformat(), 'weeks': weeks, 'days': days, 'events': events})
     write_meta(DATASET, 'Nasdaq Earnings Calendar、Economic Calendar', 'https://www.nasdaq.com/market-activity/earnings',
