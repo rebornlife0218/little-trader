@@ -301,7 +301,7 @@ LT.register({
     section: 'stock', group: '台股', key: 'tw-research', name: '其他研究', title: '台股其他研究', desc: '一句話說明',
     groups: [{ name: '營收', desc: '分組說明', items: [
       { key: 'rev_pre', name: '營收公告前布局', desc: '卡片上的一句話', tags: '(選填，卡片下方的小字)', run: (el, ctx) => { ... } },
-      { key: 'x', name: '還沒做好的', soon: true },
+      { key: 'x', name: '還沒做好的', soon: true },   // 也可以寫成文字(soon: '修改中')：卡片改顯示這段文字；點不進去，首頁、後台、sitemap 都不列。repo 是公開的，內容定稿前不要一起推
     ] }],
   });
   ```
