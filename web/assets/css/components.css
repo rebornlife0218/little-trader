@@ -408,21 +408,21 @@
   .bd-slider{max-width:420px;}
   .part-svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;}
 
-  /* ---------- 美股財報(modules/stock/earnings.js) ---------- */
+  /* ---------- 財經行事曆(modules/other/calendar.js)：美股財報與事件 ---------- */
   .er-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;}
   .er-weeks{margin:0;flex:1 1 420px;grid-template-columns:repeat(3,1fr);}
   .er-filters{display:flex;gap:8px;flex-wrap:wrap;}
   .er-filters select, .er-filters input{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:var(--font-body);font-size:13px;}
   .er-filters input{min-width:180px;}
-  .er-filters input:focus, .er-filters select:focus{outline:none;border-color:var(--amber);}
+  .er-filters input:focus, .er-filters select:focus{outline:none;border-color:var(--sec);}
   .er-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start;}
   @media (max-width:1100px){ .er-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));} }
   .er-day{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px;min-width:0;}
-  .er-day.today{border-color:var(--amber);}
+  .er-day.today{border-color:var(--sec);}
   .er-day-h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-display);font-weight:600;font-size:14px;padding:2px 4px 8px;}
   .er-day-h span{font-family:var(--font-body);font-weight:400;font-size:11.5px;color:var(--mute);}
   .er-slot{margin-bottom:8px;}
-  .er-slot-h{font-size:12px;font-weight:600;color:var(--amber);padding:2px 4px 4px;display:flex;flex-direction:column;}
+  .er-slot-h{font-size:12px;font-weight:600;color:var(--sec);padding:2px 4px 4px;display:flex;flex-direction:column;}
   .er-slot-h small{font-weight:400;font-size:10.5px;color:var(--mute);}
   .er-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:7px 8px;margin-bottom:5px;}
   .er-top-row{display:flex;align-items:baseline;gap:6px;}
@@ -430,13 +430,29 @@
   .er-cap{font-size:11px;color:var(--dim);font-family:var(--font-num);}
   .er-links{margin-left:auto;display:flex;gap:4px;}
   .er-links a{font-size:10px;font-weight:700;color:var(--mute);text-decoration:none;border:1px solid var(--border);border-radius:4px;padding:0 4px;}
-  .er-links a:hover{color:var(--amber);border-color:var(--amber);}
+  .er-links a:hover{color:var(--sec);border-color:var(--sec);}
   .er-name{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 3px;}
   .er-eps{font-size:11.5px;color:var(--dim);line-height:1.5;}
   .er-eps b{color:var(--text);font-family:var(--font-num);font-weight:600;}
   .er-eps b.up{color:var(--up);} .er-eps b.down{color:var(--down);}
   .er-empty{font-size:12px;padding:6px 4px;}
-  table.er-top td a{color:var(--amber);text-decoration:none;font-weight:600;}
+  table.er-top td a{color:var(--sec);text-decoration:none;font-weight:600;}
+  /* 事件：三種顏色沿用區塊主題色(經濟數據與 FOMC 藍、歐日央行 紫、重大事件 橘)，左邊色條＋時間文字上色 */
+  .ev-econ{--ev:var(--sec-stock);} .ev-cb{--ev:var(--sec-option);} .ev-big{--ev:var(--sec-stats);}
+  .er-kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .er-kind{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--panel2);color:var(--text);}
+  .er-kind i{width:10px;height:10px;border-radius:3px;background:var(--ev);}
+  .er-kind[aria-pressed="false"]{color:var(--mute);text-decoration:line-through;}
+  .er-kind[aria-pressed="false"] i{background:transparent;border:1.5px solid var(--ev);}
+  .er-evs{margin-bottom:8px;}
+  .er-ev{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--ev);border-radius:8px;padding:6px 8px;margin-bottom:5px;}
+  .er-ev-t{font-size:10.5px;font-weight:600;color:var(--ev);font-family:var(--font-num);}
+  .er-ev-n{font-size:12.5px;font-weight:600;line-height:1.45;}
+  .er-ev.fomc .er-ev-n{font-weight:800;}
+  .er-ev-note{font-size:11px;color:var(--dim);line-height:1.5;margin-top:1px;}
+  .er-ev-v{font-size:11px;color:var(--dim);line-height:1.5;margin-top:2px;}
+  .er-ev-v b{color:var(--text);font-family:var(--font-num);font-weight:600;}
+  @media (pointer:coarse), (max-width:860px){ .er-kind{min-height:44px;} }
   /* 結算日曆、選擇權分頁 */
   table.settle-table tr.settle-month td{background:var(--amber-soft);}
   table.settle-table tr.settle-month td:nth-child(3){color:var(--amber);font-weight:600;}
@@ -625,8 +641,8 @@
   [data-sec="option"] {--motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='4' y1='46' x2='176' y2='46' stroke-dasharray='3 5'/%3E%3Cpolyline points='4,54 96,54 170,6' stroke-width='3'/%3E%3Ccircle cx='96' cy='54' r='3' fill='black'/%3E%3C/svg%3E");}
   [data-sec="stats"] {--motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='14' y1='4' x2='14' y2='60' stroke-width='0.6'/%3E%3Cline x1='36' y1='4' x2='36' y2='60' stroke-width='0.6'/%3E%3Cline x1='58' y1='4' x2='58' y2='60' stroke-width='0.6'/%3E%3Cline x1='80' y1='4' x2='80' y2='60' stroke-width='0.6'/%3E%3Cline x1='102' y1='4' x2='102' y2='60' stroke-width='0.6'/%3E%3Cline x1='124' y1='4' x2='124' y2='60' stroke-width='0.6'/%3E%3Cline x1='146' y1='4' x2='146' y2='60' stroke-width='0.6'/%3E%3Cline x1='168' y1='4' x2='168' y2='60' stroke-width='0.6'/%3E%3Cpath d='M6 58 C 50 58, 62 6, 90 6 C 118 6, 130 58, 174 58' stroke-width='2.5'/%3E%3C/svg%3E");}
   [data-sec="other"] {--motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M70 6 H110 V58 L90 44 L70 58 Z'/%3E%3Cpath d='M120 14 H150 V54 L135 44 L120 54 Z' stroke-width='1.5'/%3E%3C/svg%3E");}
-  /* 個別頁面的圖樣(app.js 依網址設定 <html data-page>)：財報 行事曆、ETF研究與台股其他研究 研究報告 */
-  [data-sec="stock"][data-page="earnings"] {--motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='62' y='10' width='76' height='50' rx='5'/%3E%3Cline x1='62' y1='24' x2='138' y2='24'/%3E%3Cline x1='80' y1='4' x2='80' y2='14'/%3E%3Cline x1='120' y1='4' x2='120' y2='14'/%3E%3Crect x='70' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='86' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='102' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='118' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='70' y='42' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='86' y='42' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='102' y='42' width='8' height='6' rx='1' fill='black'/%3E%3Crect x='118' y='42' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3C/svg%3E");}
+  /* 個別頁面的圖樣(app.js 依網址設定 <html data-page>)：財經行事曆 行事曆、ETF研究與台股其他研究 研究報告 */
+  [data-sec="other"][data-page="calendar"] {--motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='62' y='10' width='76' height='50' rx='5'/%3E%3Cline x1='62' y1='24' x2='138' y2='24'/%3E%3Cline x1='80' y1='4' x2='80' y2='14'/%3E%3Cline x1='120' y1='4' x2='120' y2='14'/%3E%3Crect x='70' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='86' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='102' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='118' y='30' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='70' y='42' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='86' y='42' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3Crect x='102' y='42' width='8' height='6' rx='1' fill='black'/%3E%3Crect x='118' y='42' width='8' height='6' rx='1' stroke-width='1.5'/%3E%3C/svg%3E");}
   [data-sec="etf"][data-page="research"], [data-sec="stock"][data-page="tw-research"] {--motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 64' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M70 4 H112 L126 18 V60 H70 Z'/%3E%3Cpath d='M112 4 V18 H126'/%3E%3Cline x1='78' y1='14' x2='104' y2='14' stroke-width='1.5'/%3E%3Cline x1='78' y1='22' x2='118' y2='22' stroke-width='1.5'/%3E%3Cline x1='78' y1='30' x2='112' y2='30' stroke-width='1.5'/%3E%3Crect x='80' y='46' width='5' height='8' fill='black' stroke='none'/%3E%3Crect x='89' y='40' width='5' height='14' fill='black' stroke='none'/%3E%3Crect x='98' y='44' width='5' height='10' fill='black' stroke='none'/%3E%3Crect x='107' y='36' width='5' height='18' fill='black' stroke='none'/%3E%3C/svg%3E");}
   @media (max-width:640px){ header.top::after{width:120px;height:48px;opacity:.12;} }
   .cat-group-h{color:var(--sec);}

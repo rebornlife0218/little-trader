@@ -9,10 +9,10 @@ const LT = (() => {
     { key: 'retire', name: '存股退休計算機', desc: '輸入 ETF 或個股的持股與定期定額，推估每月領息、報稅方式與退休後資產撐到幾歲' },
     { key: 'index', name: '指數', desc: '全球 10 大指數的急跌反彈、均線、週期與 K 棒型態統計' },
     { key: 'etf', name: 'ETF', desc: 'ETF大禮包(ETF 介紹與折溢價、怎麼存 ETF、即將發行的新 ETF)與 ETF 研究' },
-    { key: 'stock', name: '股票', desc: '台股策略回測(含處置股、隔日沖)與其他研究；美股財報行事曆與 S&P500 換股策略回測' },
+    { key: 'stock', name: '股票', desc: '台股策略回測(含處置股、隔日沖)與其他研究；美股 S&P500 換股策略回測' },
     { key: 'option', name: '選擇權', desc: '臺指選擇權的隱含波動率、P/C ratio、T 字報價與結算日曆；24 種策略損益圖與 Black-Scholes 計算器' },
     { key: 'stats', name: '統計學', desc: '初級統計學 13 章：觀念、公式、R 範例、台股實例與互動模擬' },
-    { key: 'other', name: '其他', desc: '研究與交易時常用的網站推薦' },
+    { key: 'other', name: '其他', desc: '研究與交易時常用的網站推薦、近期話題，以及財報、經濟數據與央行會議的財經行事曆' },
   ];
   // 頁面三種：一般 {section,key,name,mount(el,ctx),unmount?} / 外部連結 {…,href} / 建置中 {…,desc}(沒有 mount)
   // 加上 group(例如 '台股')，側欄與首頁會在區塊內再分小組，同組頁面請連續註冊
