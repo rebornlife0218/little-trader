@@ -39,6 +39,8 @@ window.LTRetire = (() => {
   const taxAt = (o, yrs, pre) => { const ages = (o.depAges || []).map(a => a + yrs), me = (o.myAge || 0) + yrs;
     return { ...o, deps: ages.filter(a => a < 70).length, deps70: ages.filter(a => a >= 70).length, self70: me >= 70 ? (o.married ? 2 : 1) : 0, ...(pre ? {} : { sal1: 0, sal2: 0 }) }; };
   const extraTax = (o, D, I) => bestTax({ ...o, int: o.int + I }, D).tax - bestTax(o, 0).tax;   // 各自取最省的報稅方式
+  // 個股配股：{ 除權日: 1 + 配股率 }(E.sd = [[除權日, 每股配幾股]]；ETF 沒有)
+  const sdMap = E => { const m = {}; (E.sd || []).forEach(x => { m[x[0]] = (m[x[0]] || 1) * (1 + x[1]); }); return m; };
   // 某檔股票第 i 次配息的來源：該次沒有公布時，用最近一次有公布的；都沒有時股票型當股利、債券型當利息
   function srcOf(E, i) {
     if (E.div[i][3]) return { src: E.div[i][3], est: false };
@@ -111,8 +113,9 @@ window.LTRetire = (() => {
       let i0 = 0; for (let i = n; i >= 0; i--) if (E.d[i] <= from) { i0 = i; break; }
       if (E.d[i0] > from) short.push(h.code);
       const ex = {}; E.div.forEach(x => { if (x[0] > E.d[i0] && x[0] <= E.d[n]) ex[x[0]] = (ex[x[0]] || 0) + x[2]; });
+      const sdm = sdMap(E);
       let f = 1, yl = 0;
-      for (let t = i0 + 1; t <= n; t++) { const dv = ex[E.d[t]] || 0; f *= (E.c[t] + dv) / E.c[t - 1]; if (dv) yl += dv / E.c[t - 1]; }
+      for (let t = i0 + 1; t <= n; t++) { const dv = ex[E.d[t]] || 0; f *= (E.c[t] * (sdm[E.d[t]] || 1) + dv) / E.c[t - 1]; if (dv) yl += dv / E.c[t - 1]; }
       const yrs = (Date.parse(E.d[n]) - Date.parse(E.d[i0])) / 31557600000;
       sr += wt * (f ** (1 / yrs) - 1); sy += wt * yl / yrs; w += wt;
     });
@@ -132,8 +135,9 @@ window.LTRetire = (() => {
       for (let i = 0; i < E.c.length; i++) { sum += E.c[i]; if (i >= 240) sum -= E.c[i - 240]; if (i >= 239) ma[i] = sum / 240; }
       // 含息報酬指數：除息日把每股配息加回去(等於除息當天收盤再投入)，用來算每一筆加碼、定額買進到今天的價值
       const exAmt = {}; E.div.forEach(x => { exAmt[x[0]] = (exAmt[x[0]] || 0) + (x[2] || 0); });
-      const tr = [1]; for (let i = 1; i < E.c.length; i++) tr.push(tr[i - 1] * (E.c[i] + (exAmt[E.d[i]] || 0)) / E.c[i - 1]);
-      return { h, E, idx, ma, tr, sh: 0, left: 0, last: null, started: false, dcaMonth: '', divs: E.div.filter(x => x[0] >= opt.start), dipLots: [], dcaLots: [] };
+      const sdm = sdMap(E);   // 配股：除權日持有 1 股變成 1 + 配股率 股
+      const tr = [1]; for (let i = 1; i < E.c.length; i++) tr.push(tr[i - 1] * (E.c[i] * (sdm[E.d[i]] || 1) + (exAmt[E.d[i]] || 0)) / E.c[i - 1]);
+      return { h, E, idx, ma, tr, sh: 0, left: 0, last: null, started: false, dcaMonth: '', divs: E.div.filter(x => x[0] >= opt.start), sds: (E.sd || []).filter(x => x[0] >= opt.start), dipLots: [], dcaLots: [] };
     });
     let dips = 0, dipSum = 0;
     let cash = 0, invested = 0, units = 0, prevV = 0, twr = 1, twrB = 1, peak = 1, peakB = 1, divNet = 0, nhiSum = 0, taxSum = 0;
@@ -156,6 +160,7 @@ window.LTRetire = (() => {
           const x = s.divs.shift();
           if (s.sh > 0) pend.push({ s, pay: x[1] || addDays(x[0], 25), gross: s.sh * x[2], k: s.E.div.indexOf(x) });
         }
+        while (s.sds.length && s.sds[0][0] <= d) { const x = s.sds.shift(); s.sh += Math.floor(s.sh * x[1]); }   // 配股(個股)：除權日依前一天持有的股數配發，不足 1 股的捨去
         if (!p) return;
         if (!s.started) {   // 起始日(或上市日)買進輸入的數量
           s.started = true; s.dcaMonth = m;
@@ -662,7 +667,7 @@ window.LTRetire = (() => {
         <li>過去績效不代表未來報酬。投資有市場風險，可能虧損本金；配息金額會變動，也可能來自收益平準金(等於拿回自己的錢)。</li>
         <li>推估結果取決於你輸入的假設(報酬率、通膨、薪資、支出等)，實際情況一定會不同，請保守設定並定期重新檢視。</li>
         <li>ETF 的配息金額、除息日、發放日與配息來源(收益平準金、資本利得等)，一律以各檔<b>發行投信官網</b>公告為準；本頁資料可能有延遲或尚未公告的部分是用估算。</li>
-        <li>個股的配息是用還原股價推算(配股也換算成現金)，沒有發放日(以除息日後 25 天估)，全部當股利所得計稅；實際以公司公告與<a href="https://mops.twse.com.tw/" target="_blank" rel="noopener">公開資訊觀測站</a>為準。賣出證交稅：個股 0.3%、ETF 0.1%、債券 ETF 0(停徵，依財政部公告為準)。</li>
+        <li>個股的股利用公司公告的股利政策：現金股利依實際除息日與發放日(還沒公告發放日的以除息日後 25 天估)，盈餘配息當股利所得、公積配息當免稅；配股在除權日增加股數(面額 10 元)，配股本身的所得稅與補充保費沒有算進去；實際以公司公告與<a href="https://mops.twse.com.tw/" target="_blank" rel="noopener">公開資訊觀測站</a>為準。賣出證交稅：個股 0.3%、ETF 0.1%、債券 ETF 0(停徵，依財政部公告為準)。</li>
         <li>所得稅、二代健保、勞保、勞退與長照都是簡化估算，實際以官方公告與核定為準：<a href="https://www.etax.nat.gov.tw/" target="_blank" rel="noopener">財政部稅務入口網</a>(所得稅、扣除額)、<a href="https://www.nhi.gov.tw/" target="_blank" rel="noopener">健保署</a>(二代健保補充保費)、<a href="https://www.bli.gov.tw/" target="_blank" rel="noopener">勞保局</a>(勞保年金、勞退專戶；個人資料可到<a href="https://edesk.bli.gov.tw/me/" target="_blank" rel="noopener">勞保局 e 化服務系統</a>查)、<a href="https://1966.gov.tw/LTC/" target="_blank" rel="noopener">衛福部長照 2.0 專區</a>。</li>
         <li>投資前請自行評估風險承受度，必要時諮詢合格的專業人士。</li>
       </ul></div>

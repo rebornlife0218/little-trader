@@ -25,7 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = 'rebornlife0218/little-trader'
-DATASETS = ['tw_strategy', 'disposition', 'tw_research:disp', 'tw_dip:live', 'etf_compare', 'topics:daily', 'price_query']
+DATASETS = ['tw_strategy', 'disposition', 'tw_research:disp', 'tw_dip:live', 'etf_compare', 'stock_retire', 'topics:daily', 'price_query']
+# stock_retire 存股退休計算機的股價與配息(ETF 與個股)，每天跟著更新
 # tw_research:disp 每天只重跑處置股策略(策略頁要列出隔天進場的處置股)，其他台股研究不定期手動執行 run_local.py tw_research；
 # 發佈時仍是整個 web/data/tw_research/ 資料夾(其他研究用本機上次算好的檔案)
 # tw_dip:live 每天只更新大跌後抄底選股近期明細的報酬(研究本身由研究資料夾所在的電腦手動執行 run_local.py tw_dip)
@@ -149,6 +150,26 @@ def publish(ds, token):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def sleep_if_idle(min_idle=300):
+    """排程跑完後讓電腦睡眠：使用者超過 min_idle 秒沒有動滑鼠鍵盤(沒人在用)才關閉螢幕。
+    這台是新式待命(S0)，關閉螢幕就是進入睡眠，和按電源鍵一樣；不用 SetSuspendState(會變成休眠，排程也可能叫不醒)。"""
+    if os.name != 'nt':
+        return
+    import ctypes
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [('cbSize', ctypes.c_uint), ('dwTime', ctypes.c_uint)]
+    li = LASTINPUTINFO(ctypes.sizeof(LASTINPUTINFO), 0)
+    if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(li)):
+        return
+    idle = ((ctypes.windll.kernel32.GetTickCount() - li.dwTime) & 0xFFFFFFFF) / 1000
+    if idle < min_idle:
+        log.info('使用者 %d 秒前還在用電腦，不睡眠', idle)
+        return
+    log.info('閒置 %d 秒，關閉螢幕進入睡眠', idle)
+    ctypes.windll.user32.PostMessageW(0xFFFF, 0x0112, 0xF170, 2)   # HWND_BROADCAST、WM_SYSCOMMAND、SC_MONITORPOWER、關閉
+
+
 def main():
     LOG.parent.mkdir(parents=True, exist_ok=True)
     handlers = [logging.FileHandler(LOG, encoding='utf-8')]
@@ -156,6 +177,9 @@ def main():
         handlers.append(logging.StreamHandler(sys.stdout))
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s', handlers=handlers)
     datasets = sys.argv[1:] or DATASETS
+    if not sys.argv[1:]:   # 排程(沒有指定資料集)：不論成功失敗，結束時沒人在用就讓電腦睡眠
+        import atexit
+        atexit.register(sleep_if_idle)
     log.info('開始：%s', '、'.join(datasets))
     python = str(Path(sys.executable).with_name('python.exe'))    # 用 pythonw 啟動時，子程序改用 python.exe
     env = {**os.environ, 'PYTHONIOENCODING': 'utf-8'}
