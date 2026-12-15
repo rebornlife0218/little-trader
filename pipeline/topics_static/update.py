@@ -4,6 +4,10 @@
   fcn.json      銀行熱賣的 FCN 是什麼？高配息背後的風險(研究在本機 ~/Desktop/ETF_PANEL/CLAUDE/其他策略/銀行FCN：
                 程式/分析.py 輸出的 網頁.json 就是 reports/fcn.json；README 去掉標題下的「FCN 是什麼」與流程圖(放在網頁上半部)、
                 圖片改成 fcn/檔名.png 就是 reports/fcn.md；流程圖 圖/流程.svg 複製成 web/assets/img/fcn-flow.svg)
+  xmas.json     台股、美股的聖誕行情(研究在 pipeline/其他策略/聖誕行情，本機、不進版控)
+  witching.json 美股四巫日表現怎樣？(研究在 pipeline/其他策略/四巫日，本機、不進版控)
+                這兩份由研究資料夾的 程式/網頁.py 產生 reports/<話題>.json(圖表資料與上半部圖下解說 brief_note)和 <話題>.md
+                (README 去掉先講結論下的第一張圖與解說，圖片改成 <話題>/檔名.png)
 
 報告與圖表資料都已經算好、存在 repo 的 reports/：
   reports/<話題>.md    網頁版報告(第一行標題由這裡拿掉；圖片寫成 <報告>/檔名.png，由網頁 other/topics.js 依 JSON 重畫)
@@ -25,7 +29,7 @@ from common import dataset_dir, write_json, write_meta  # noqa: E402
 
 NAME = 'topics_static'
 REPORTS = HERE / 'reports'
-TOPICS = ['whosold', 'fcn']
+TOPICS = ['whosold', 'fcn', 'xmas', 'witching']
 BANNED = ('證交所', '櫃買中心', '期交所', 'TWSE', 'TPEx', 'CM')   # 網頁不寫資料來源(CLAUDE.md)
 
 

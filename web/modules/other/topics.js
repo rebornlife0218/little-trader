@@ -7,6 +7,8 @@
      (pipeline/topics_static/update.py，repo 裡已算好的資料與報告，不每天更新)；報告裡的圖依 JSON 重畫(WHOSOLD_FIGS)
    · 銀行熱賣的 FCN 是什麼？高配息背後的風險(other/topics/fcn，上半部是 FCN 白話介紹與手繪流程圖 assets/img/fcn-flow.svg)：資料集 topics_static 的 fcn.json
      (研究資料夾 程式/分析.py 輸出的 網頁.json，不每天更新)；報告裡的圖依 JSON 重畫(FCN_FIGS)
+   · 台股、美股的聖誕行情(other/topics/xmas)、美股四巫日表現怎樣？(other/topics/witching)：資料集 topics_static 的 xmas.json、witching.json
+     (研究資料夾 程式/網頁.py 產生，不每天更新)；上半部是先講結論＋第一張圖與解說(brief_note)，報告裡的圖依 JSON 重畫(XMAS_FIGS、WITCHING_FIGS)
    · 美股 23 小時交易，對我們有什麼影響？(other/topics/us23h)：給一般投資人看的白話文章，不是研究報告，整篇公開(不分上下半、不用登入)；
      文章是公開的 web/content/topics/us23h.md(fetch 直接讀，不經過資料集)，開頭的 > **一分鐘看懂** 會放到頁面最上方；
      時段對照圖是手繪風靜態圖 assets/img/us23h-hours.svg(scripts/figs/us23h-hours.py 產生)
@@ -237,6 +239,147 @@ window.LTTopics = (() => {
     });
   }
 
+  /* ---------- 研究報告共用：載入 topics_static 的 JSON → 上半部(先講結論＋第一張圖＋解說)＋下半部報告；報告裡的圖依檔名重畫 ---------- */
+  const pctS = v => (Math.abs(v) < 0.005 ? '0' : (v > 0 ? '+' : '') + v.toFixed(2)) + '%';
+  const pct0 = v => Math.round(v) + '%';
+  // 一張圖裡放好幾個小圖(例如勝率、平均報酬上下各一張)：回傳每個小圖的容器
+  const parts = (div, n) => { div.innerHTML = Array.from({ length: n }, () => '<div style="margin-bottom:14px"></div>').join(''); return [...div.children]; };
+  const UPC = 'var(--blue)', USC = 'var(--amber)', DIM = 'var(--dim)';
+  // 左上角的小標會被最高的長條蓋到：縱軸上方多留一段空白
+  const room = (v, k = 0.45) => { const hi = Math.max(0, ...v), lo = Math.min(0, ...v); return hi + (hi - lo) * k; };
+
+  async function staticTopic(el, ctx, key, items, brief, FIGS) {
+    el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
+    let B;
+    try {
+      ({ data: B } = await LT.loadJSON('topics_static', `${key}.json`));
+    } catch (e) {
+      if (ctx.alive()) el.innerHTML = `<div class="panel"><p class="mute">研究資料尚未產生：${esc(e.message)}</p></div>`;
+      return;
+    }
+    if (!ctx.alive()) return;
+    el.innerHTML = `
+      ${LT.brief({ chart: `${key}Brief`, items })}
+      <div class="panel"><h3>研究報告</h3><div class="doc">${md(B.report)}</div></div>`;
+    brief(el.querySelector(`#${key}Brief`), B);
+    el.querySelector(`#${key}BriefLegend`).innerHTML = `<div class="doc">${md(B.brief_note || '')}</div>`;
+    el.querySelectorAll('.md-fig [data-fig]').forEach(div => {
+      const f = div.dataset.fig.split('/').pop();
+      if (FIGS[f]) FIGS[f](div, B);
+      else div.parentElement.remove();
+    });
+  }
+
+  /* ---------- 台股、美股的聖誕行情(other/topics/xmas) ----------
+     資料集 topics_static 的 xmas.json(研究資料夾 程式/網頁.py 產生，repo 裡已算好，不每天更新)：
+       big(台股節前、節後、美股節前、節後的勝率 win 與平均 avg；win0、avg0 是台股、美股全年任意 5 日的水準)、
+       path(聖誕節前 10 日到後 10 日的平均走勢)、year(每年節前、節後 5 日)、ma(年線上下的勝率)、sec(產業每年比大盤多賺的中位數)、
+       brief_note(上半部圖下的解說)、report(報告 Markdown) */
+  const XCATS = ['台股節前', '台股節後', '美股節前', '美股節後'], XCOL = [UPC, UPC, USC, USC];
+  function xmasBig(div, B) {
+    const [a, b] = parts(div, 2), G = B.big, base = i => (i < 2 ? G.win0[0] : G.win0[1]), baseA = i => (i < 2 ? G.avg0[0] : G.avg0[1]);
+    LTChart.bars(a, { x: XCATS, xFmt: v => v, xAll: true, height: 220, label: '聖誕節前後 5 日的勝率', title: '勝率(上漲的年份比例)',
+      yMin: 0, yMax: 90, yFmt: pct0, series: [{ name: '勝率', y: G.win, colors: XCOL, color: UPC }],
+      refY: [{ y: G.win0[0], color: UPC }, { y: G.win0[1], color: USC }],
+      tipFmt: (s, v, i) => `${pct0(v)}(全年任意 5 日 ${pct0(base(i))})` });
+    LTChart.bars(b, { x: XCATS, xFmt: v => v, xAll: true, height: 220, label: '聖誕節前後 5 日的平均報酬', title: '平均報酬',
+      yMin: 0, yMax: room(G.avg), yFmt: v => v.toFixed(1) + '%', series: [{ name: '平均', y: G.avg, colors: XCOL, color: UPC }],
+      refY: [{ y: G.avg0[0], color: UPC }, { y: G.avg0[1], color: USC }],
+      tipFmt: (s, v, i) => `${pctS(v)}(全年任意 5 日 ${pctS(baseA(i))})` });
+    b.insertAdjacentHTML('afterend', LTChart.legend([{ name: '台股(加權指數)', color: UPC }, { name: '美股(S&P 500)', color: USC }]));
+  }
+  // 每年的漲跌：上漲用市場的顏色、下跌灰色；虛線分開每十年
+  function yearBars(div, ys, v, color, title) {
+    LTChart.bars(div, { x: ys, xFmt: y => String(y), height: 170, label: title, title, yMax: room(v, 0.3),
+      series: [{ name: title, y: v, color, colors: v.map(x => (x > 0 ? color : DIM)) }], refY: [{ y: 0 }],
+      refX: [2000, 2010, 2020].filter(y => ys.includes(y)).map(x => ({ x })), yFmt: v => Math.round(v) + '%', tipFmt: (s, x) => pctS(x) });
+  }
+  function sector(div, S, label) {
+    const sub = parts(div, 2);
+    [['pre', '聖誕節前 5 日'], ['post', '聖誕節後 5 日']].forEach(([k, head], j) => {
+      const T = S[k];
+      LTChart.bars(sub[j], { x: T.name.map((n, i) => n + (T.q[i] < 0.05 ? ' *' : '')), xFmt: v => v, xAll: true, height: 220,
+        label: `${label}：${head}`, title: `${head}(比大盤多賺的中位數)`, yMax: room(T.v), yFmt: v => v.toFixed(1) + '%', refY: [{ y: 0 }],
+        series: [{ name: '多賺(中位數)', y: T.v, color: UPC, colors: T.good.map(g => (g ? UPC : DIM)) }],
+        tipFmt: (s, v, i) => `${pctS(v)}，贏大盤 ${T.win[i]}% 的年份` });
+    });
+    div.insertAdjacentHTML('beforeend', LTChart.legend([{ name: '前後兩個時期都贏大盤，且超過 60% 的年份贏', color: UPC }, { name: '其他', color: DIM }])
+      + '<p class="note">* 是校正後 p &lt; 0.05；滑過長條可以看到贏大盤的年份比例。</p>');
+  }
+  const XMAS_FIGS = {
+    '平均路徑.png': (div, B) => {
+      const P = B.path, ss = [ser('台股', P.tw, UPC), ser('美股', P.us, USC),
+        { name: '台股全年平均', y: P.tw0, color: UPC, dash: '3 4', width: 1.3 }, { name: '美股全年平均', y: P.us0, color: USC, dash: '3 4', width: 1.3 }];
+      LTChart.line(div, { x: P.d, xType: 'num', xFmt: d => (d === 0 ? '聖誕節' : `${d < 0 ? '前' : '後'} ${Math.abs(d)} 日`), height: 260,
+        label: '聖誕節前 10 日到後 10 日的平均走勢', title: '累積漲跌(前 10 日 = 0)', series: ss, refX: [{ x: 0, label: '聖誕節' }],
+        refY: [{ y: 0 }], yFmt: v => v.toFixed(1) + '%', tipFmt: (s, v) => pctS(v) });
+      withLegend(div, ss, '虛線是全年任意時間同樣天數的平均走勢。');
+    },
+    '每一年.png': (div, B) => {
+      const Y = B.year, sub = parts(div, 4);
+      [['tw_pre', '台股 節前 5 日', UPC], ['tw_post', '台股 節後 5 日', UPC], ['us_pre', '美股 節前 5 日', USC], ['us_post', '美股 節後 5 日', USC]]
+        .forEach(([k, t, c], i) => { const v = Y[k]; yearBars(sub[i], Y.y, v, c, `${t}(${v.length} 次中上漲 ${v.filter(x => x > 0).length} 次)`); });
+    },
+    '年線上下.png': (div, B) => {
+      const M = B.ma, x = ['台股節前', '台股節後', '美股節前', '美股節後'];
+      const ss = [ser('年線之上', [...M['台股'].up, ...M['美股'].up], UPC), ser('年線之下', [...M['台股'].dn, ...M['美股'].dn], DIM)];
+      LTChart.bars(div, { x, xFmt: v => v, xAll: true, height: 240, label: '聖誕節前一週大盤在年線上或年線下，前後 5 日的勝率', title: '勝率(上漲的年份比例)',
+        yMin: 0, yMax: 115, yTicks: () => [0, 20, 40, 60, 80, 100], yFmt: pct0, series: ss, tipFmt: (s, v) => pct0(v) });
+      withLegend(div, ss, `台股年線之上 ${M['台股'].nu} 年、之下 ${M['台股'].nd} 年；美股年線之上 ${M['美股'].nu} 年、之下 ${M['美股'].nd} 年。`);
+    },
+    '產業_台股.png': (div, B) => sector(div, B.sec['台股'], '台股各產業比加權指數多賺多少'),
+    '產業_台股細分.png': (div, B) => sector(div, B.sec['台股細分'], '台股細分產業比加權指數多賺多少'),
+    '產業_美股.png': (div, B) => sector(div, B.sec['美股'], '美股各產業比 S&P 500 多賺多少'),
+  };
+  const xmas = (el, ctx) => staticTopic(el, ctx, 'xmas', [
+    ['研究問題', '聖誕節前後，台股和美股是不是真的比較會漲？哪些產業比較強？'],
+    ['怎麼看', '以 12/24(含)以前最後一個交易日為分界，看前後各 5 個交易日的漲跌。'],
+    ['怎麼比較', '大盤和全年任意 5 個交易日比；產業和大盤比，並考慮一次比較很多產業的影響。'],
+    ['期間', '1990～2025 年，共 36 次。']], xmasBig, XMAS_FIGS);
+
+  /* ---------- 美股四巫日表現怎樣？(other/topics/witching) ----------
+     資料集 topics_static 的 witching.json(研究資料夾 程式/網頁.py 產生，repo 裡已算好，不每天更新)：
+       wk(3、6、9、12 月前一週與後一週的勝率、平均；win0、avg0 是非四巫週五的整體水準)、path(前後 10 日平均走勢)、
+       year(每個月份每一年的後一週)、day(當天成交量倍數、收盤低於開盤的比例)、brief_note、report */
+  const MO = ['3 月', '6 月', '9 月', '12 月'], MCOL = ['var(--ma20)', 'var(--ma240)', USC, UPC];
+  function witchBig(div, B) {
+    const [a, b] = parts(div, 2), W = B.wk, ss = [ser('前一週(結算週)', W.win_pre, DIM), ser('後一週', W.win_post, UPC)];
+    LTChart.bars(a, { x: MO, xFmt: v => v, xAll: true, height: 220, label: '四巫日前後一週的勝率', title: '勝率(上漲的次數比例)',
+      yMin: 0, yMax: 90, yFmt: pct0, series: ss, refY: [{ y: W.win0, color: 'var(--text)' }], tipFmt: (s, v) => `${pct0(v)}(非四巫週五 ${pct0(W.win0)})` });
+    LTChart.bars(b, { x: MO, xFmt: v => v, xAll: true, height: 220, label: '四巫日前後一週的平均報酬', title: '平均報酬',
+      yFmt: v => v.toFixed(1) + '%', series: [ser('前一週(結算週)', W.avg_pre, DIM), ser('後一週', W.avg_post, UPC)],
+      yMax: room([...W.avg_pre, ...W.avg_post]), refY: [{ y: 0 }, { y: W.avg0, color: 'var(--text)' }], tipFmt: (s, v) => `${pctS(v)}(非四巫週五 ${pctS(W.avg0)})` });
+    b.insertAdjacentHTML('afterend', LTChart.legend(ss));
+  }
+  const WITCHING_FIGS = {
+    '平均走勢.png': (div, B) => {
+      const P = B.path, ss = MO.map((m, i) => ({ name: m, y: P[`m${[3, 6, 9, 12][i]}`], color: MCOL[i], width: i === 3 ? 2.6 : 1.8 }));
+      LTChart.line(div, { x: P.d, xType: 'num', xFmt: d => (d === 0 ? '四巫日' : `${d < 0 ? '前' : '後'} ${Math.abs(d)} 日`), height: 260,
+        label: '四巫日前後 10 個交易日的平均走勢', title: '累積漲跌(四巫日收盤 = 0)', series: ss, refX: [{ x: 0, label: '四巫日' }],
+        refY: [{ y: 0 }], yFmt: v => v.toFixed(1) + '%', tipFmt: (s, v) => pctS(v) });
+      withLegend(div, ss);
+    },
+    '每一年.png': (div, B) => {
+      const sub = parts(div, 4);
+      [3, 6, 9, 12].forEach((m, i) => { const Y = B.year[`m${m}`]; yearBars(sub[i], Y.y, Y.v, UPC, `${m} 月(${Y.v.length} 次中上漲 ${Y.v.filter(x => x > 0).length} 次)`); });
+    },
+    '當天.png': (div, B) => {
+      // 非四巫週五當成第 5 根灰色長條，比較好對照
+      const [a, b] = parts(div, 2), D = B.day, x = [...MO, '非四巫週五'], cs = [UPC, UPC, UPC, UPC, DIM];
+      const vol = [...D.vol, D.vol0], low = [...D.low, D.low0];
+      LTChart.bars(a, { x, xFmt: v => v, xAll: true, height: 200, label: '四巫日當天成交量', title: '成交量是前 20 日平均的幾倍(中位數)',
+        yMin: 0, yMax: room(vol, 0.35), yFmt: v => v.toFixed(1) + ' 倍', series: [{ name: '成交量倍數', y: vol, color: UPC, colors: cs }],
+        tipFmt: (s, v) => v.toFixed(2) + ' 倍' });
+      LTChart.bars(b, { x, xFmt: v => v, xAll: true, height: 200, label: '四巫日當天收盤低於開盤的比例', title: '收盤低於開盤的比例(SPY，1993 年起)',
+        yMin: 0, yMax: 100, yFmt: pct0, series: [{ name: '收盤低於開盤', y: low, color: UPC, colors: cs }], tipFmt: (s, v) => pct0(v) });
+    },
+  };
+  const witching = (el, ctx) => staticTopic(el, ctx, 'witching', [
+    ['研究問題', '3、6、9、12 月的四巫日前後，美股的表現有什麼不同？12 月是不是真的比較強？'],
+    ['怎麼看', '看 S&P 500 在四巫日前一週、當天、後一週與後兩週的漲跌。'],
+    ['怎麼比較', '四個月份互相比，也和不是四巫日的其他週五比。'],
+    ['期間', '1990～2026 年，共 147 次。']], witchBig, WITCHING_FIGS);
+
   // 白話文章(整篇公開)：讀 content/topics/<話題>.md，拿掉第一行標題(頁首已有)；圖片直接寫網站上的路徑(例如 assets/img/xxx.svg)
   async function article(key, el, ctx) {
     el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
@@ -256,8 +399,14 @@ window.LTTopics = (() => {
   // 近期話題：依發布時間排序(新的在前)，date 是上架日期
   // soon: '修改中'：只列出標題，點不進去，首頁不列；repo 與資料分支都是公開的，報告內容定稿前不要放進來
   const TOPICS = [
-    { key: 'xmas', name: '台股、美股的聖誕行情', date: '2026-12-14', soon: '修改中', desc: '聖誕節前後，台股和美股是不是真的比較會漲？' },
-    { key: 'witching', name: '美股四巫日表現怎樣？', date: '2026-12-14', soon: '修改中', desc: '每年 3、6、9、12 月的四巫日前後，美股的表現有什麼不同？' },
+    { key: 'xmas', name: '台股、美股的聖誕行情', date: '2026-12-15',
+      desc: '聖誕節前後，台股和美股是不是真的比較會漲？哪些產業比較強？',
+      summary: '台股漲在聖誕節後、美股偏向節前；產業差異多半不顯著，直接買大盤就好。',
+      run: (el, ctx) => xmas(el, ctx) },
+    { key: 'witching', name: '美股四巫日表現怎樣？', date: '2026-12-15',
+      desc: '每年 3、6、9、12 月的四巫日前後，美股的表現有什麼不同？',
+      summary: '3、6、9 月四巫日後一週偏弱，9 月最弱；12 月偏強，但比較像聖誕節前後的季節現象。',
+      run: (el, ctx) => witching(el, ctx) },
     { key: 'us23h', name: '美股 23 小時交易，對我們有什麼影響？', article: true, date: '2026-12-05',
       desc: '美股多了夜盤，台灣白天也能交易：幾點能買、哪些券商開放、夜盤下單要注意什麼，以及對台灣的美股 ETF、台積電 ADR 與台股的影響',
       summary: '台灣白天也能買賣美股：複委託白天就能下單，台積電 ADR 和台股同時交易，美股 ETF 的即時淨值更準；但夜盤人少、價差大，只能掛限價單。',
@@ -280,5 +429,5 @@ window.LTTopics = (() => {
     groups: [{ name: '', items: [...TOPICS].sort((a, b) => b.date.localeCompare(a.date))
       .map(x => ({ ...x, tags: `${x.date.replaceAll('-', '/')} 發布` })) }],
   });
-  return { nsf10, whosold, fcn };
+  return { nsf10, whosold, fcn, xmas, witching };
 })();
