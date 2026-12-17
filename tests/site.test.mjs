@@ -218,6 +218,25 @@ test('近期話題全部完整公開：資料集不列進 memberDatasets、不�
   for (const it of cat.groups.flatMap(g => g.items)) assert.ok(!it.report, `近期話題 ${it.key} 不設 report(全部公開)`);
 });
 
+test('ETF研究 › ETF換股整組完整公開：項目 report: false、報告在 web/content/etf/、不用登入提示；其他分組維持要登入', () => {
+  const groups = site.pages.find(p => p.section === 'etf' && p.key === 'research').catalog.groups;
+  const g = groups.find(x => x.name === 'ETF換股');
+  assert.ok(g && g.items.length >= 1, '找不到 ETF換股 分組');
+  for (const it of g.items) {
+    assert.equal(it.report, false, `${it.key} 要設 report: false(全部公開)`);
+    const f = join(WEB, 'content', 'etf', `${it.key}.md`);
+    assert.ok(existsSync(f), `缺少 web/content/etf/${it.key}.md`);
+    const md = readFileSync(f, 'utf8');
+    assert.match(md, /^# .+(\r?\n)+> \*\*先講結論\*\*/, `${it.key}：第一行是標題，接著是先講結論`);
+    assert.ok(!/\bCM\b/.test(md), `${it.key}：報告不寫內部資料來源`);
+    for (const t of ['納入股票', '剔除股票']) assert.match(md, new RegExp(`^### \\d+\\. ${t}`, 'm'), `${it.key}：換股金額圖要用「${t}」表格`);
+  }
+  for (const it of groups.filter(x => x !== g).flatMap(x => x.items)) assert.equal(it.report, true, `${it.key} 的完整報告要登入`);
+  const js = readFileSync(join(WEB, 'modules', 'etf', 'research.js'), 'utf8');
+  const fn = js.slice(js.indexOf('async function rebalance('), js.indexOf('// 單一研究：'));
+  assert.ok(fn.length > 200 && !/reportLock|loadReport|isMember/.test(fn), 'ETF換股的畫面不能要求登入');
+});
+
 test('近期話題的白話文章(article: true)：web/content/topics/<話題>.md 存在、引用的圖片都在，文章不寫資料來源', () => {
   const ROOT = join(WEB, '..');
   const topics = site.pages.find(p => p.section === 'other' && p.key === 'topics').catalog.groups.flatMap(g => g.items).filter(it => it.article);

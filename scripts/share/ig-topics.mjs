@@ -23,6 +23,16 @@ export const TOPICS = [
     save: '下次想跟單時\n先拿出來看！', share: '正在追\n主動式 ETF 的朋友', cta: '哪一檔經理人最會選股？',
   },
   {
+    key: 'rebalance_202612', name: '2026年12月ETF換股', section: 'ETF研究', path: 'etf/research/rebalance_202612',
+    cover: { tag: '2026 年 12 月', hook: '18 檔 ETF 換股，\n你的股票\n**被賣了嗎**？', sub: '納入、剔除哪些股票，\n要買賣多少錢，一次整理' },
+    pain: { title: 'ETF 換股時，\n你是不是…', items: [['📰', '看到名單，**卻不知道**\n要買賣多少'], ['😵', '好幾檔 ETF **同時換**，\n有的買、有的賣'], ['📅', '不知道**哪天開始換**、\n要換幾天']] },
+    points: [
+      { title: '賣最多的：\n**金融股和長榮**', lead: '被剔除的金額(億元)', bars: [{ label: '中信金', value: 516.1, text: '516 億' }, { label: '華南金', value: 297.5, text: '297 億' }, { label: '長榮', value: 279.8, text: '280 億' }], q: '中信金主要是 **00919** 在賣' },
+      { title: '買最多的：\n**群聯**', lead: '算得出來的納入金額(億元)', bars: [{ label: '群聯', value: 169.8, text: '170 億' }, { label: '永豐金', value: 145.7, text: '146 億' }, { label: '第一金', value: 139.7, text: '140 億' }], q: '0056 的 5 檔新成分股\n還**算不出張數**，沒有列入' },
+    ],
+    save: '下次 ETF 換股時\n先拿出來看！', share: '手上有\n高股息 ETF 的朋友', cta: '完整名單和\n每檔要換幾天',
+  },
+  {
     key: 'arkk', name: 'ARKK研究', section: 'ETF研究', path: 'etf/research/arkk',
     cover: { tag: '主題型 ETF', hook: '基金賺了 **41%**，\n投資人卻只賺\n**不到 10%**？', sub: '美國最紅的主題型 ETF ARKK，\n帳面報酬和投資人實際賺的差很多' },
     pain: { title: '熱門 ETF 大漲時，\n你是不是…', items: [['🔥', '看到新聞說「**一年翻倍**」\n就想上車'], ['📈', '漲了一大段才**終於買進**'], ['😱', '買完沒多久就**開始大跌**']] },

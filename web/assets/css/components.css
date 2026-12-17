@@ -815,6 +815,13 @@
   .sec-h::after{content:'';flex:1;height:1px;background:var(--border);}
   .lt-hero{margin-bottom:6px;}
   /* 近期話題的白話文章(topics.js 的 article)：文章裡的圖片(靜態 SVG)滿版、不超出 */
+  /* ETF換股金額圖(etf/research.js)：左右兩欄橫條，名稱與數字在上、橫條在下，手機上也維持左右並排 */
+  .reb-chart{display:grid;grid-template-columns:1fr 1fr;gap:28px;text-align:left;max-width:820px;margin:0 auto;}
+  .reb-chart h4{margin:0 0 8px;font-size:14px;color:var(--text);} .reb-chart h4 small{margin-left:6px;font-weight:400;color:var(--dim);}
+  .reb-chart ol{list-style:none;margin:0;padding:0;}
+  .reb-chart li{display:grid;grid-template-columns:1fr auto;gap:2px 6px;margin:0 0 9px;font-size:13px;line-height:1.4;color:var(--text);}
+  .reb-chart li b{font-family:var(--font-num);font-weight:600;} .reb-chart li i{grid-column:1/-1;height:8px;min-width:2px;border-radius:0 4px 4px 0;background:var(--c);}
+  @media (max-width:640px){ .reb-chart{gap:14px;} .reb-chart h4 small{display:block;margin:0;} }
   .topic-article img{display:block;width:100%;max-width:900px;height:auto;margin:8px auto 4px;border-radius:8px;}
   @media (max-width:640px){   /* 手機：圖片保持看得清楚的寬度，在圖片範圍內左右滑動(整頁不橫移) */
     .topic-article p:has(> img){overflow-x:auto;-webkit-overflow-scrolling:touch;}

@@ -1,6 +1,7 @@
 /* ETF · ETF研究(etf/research)：目錄頁(LT.catalog)，依類別分組的研究卡片(RCATS)，點進去是單一研究(etf/research/<研究>)
      投資方式：ARKK 研究(追高的代價)、單筆投入、定期定額、逢低買入(LSI vs DCA vs BTD)
      主動式 ETF：A 系列 ETF 跟單(資料集 etf_research；pipeline/etf_research/update.py；績效統計與圖表共用 tw-strategy.js 的 LTTW)
+     ETF換股：每月的換股名單，整組完整公開、不用登入(RCATS 設 open: true；報告是公開的 content/etf/<研究>.md，圖依報告裡的表格重畫)
    共用函式與常存 ETF 資料的載入在 lib.js */
 (() => {
   const { esc, pctf, cls, ym, corr, growth, monthly, MIN_NOW, rollingStudy, pctl, TAX, taxCase, best, rateOf } = LTETF;
@@ -10,8 +11,8 @@
   ];
 
   /* ---------- ETF研究：類別與研究清單(目錄頁的卡片；同一系列同一個顏色) ----------
-     新增研究：RCATS 加一筆，study() 裡加上畫面函式；需要資料檔的研究放在資料集 etf_research(pipeline/etf_research/update.py) */
-  const RSERIES = { how: { name: '投資方式', color: 'var(--amber)' }, active: { name: '主動式 ETF', color: '#B07CF0' } };
+     新增研究：RCATS 加一筆，study() 裡加上畫面函式(ETF換股只要放 content/etf/<研究>.md)；open: true 的分組完整公開，不放 LT.reportLock()；需要資料檔的研究放在資料集 etf_research(pipeline/etf_research/update.py) */
+  const RSERIES = { how: { name: '投資方式', color: 'var(--amber)' }, active: { name: '主動式 ETF', color: '#B07CF0' }, rebalance: { name: 'ETF換股', color: 'var(--blue)' } };
   const RCATS = [
     { key: 'how', name: '投資方式', desc: 'ARKK 研究、單筆 vs 定期定額 vs 逢低買入', studies: [
       { key: 'arkk', name: 'ARKK 研究', series: 'how', desc: '主題型 ETF 追高的代價：基金賺錢，投資人卻賠錢', summary: '基金 5 年年化 +41%，投資人追高進場，實際只賺 +10%' },
@@ -19,6 +20,9 @@
     ] },
     { key: 'active', name: '主動式 ETF', desc: 'A 系列 ETF 跟單', studies: [
       { key: 'etf_follow', name: 'A 系列 ETF 跟單', series: 'active', desc: '主動式 ETF 每天公布持股，經理人加碼、調整、新納入之後跟著買，有沒有超額報酬', summary: '抱到經理人減碼才賣才有超額報酬，主要來自 00981A；組合起來仍輸 0050' },
+    ] },
+    { key: 'rebalance', name: 'ETF換股', desc: '每次換股納入、剔除哪些股票，要買賣多少', open: true, studies: [
+      { key: 'rebalance_202612', name: '2026/12 ETF 換股名單', series: 'rebalance', desc: '18 檔台股 ETF 在 12 月換股：納入、剔除哪些股票，各要買賣多少張、多少錢，何時生效、分幾天換完', summary: '賣壓集中在金融股和長榮，中信金 516 億元最多；算得出來的買盤以群聯 170 億元最大' },
     ] },
   ];
   // 先講結論(訪客看不到完整報告時另外放在最上方)
@@ -190,9 +194,43 @@
     el.querySelectorAll('.twr-fig [data-fig]').forEach(div => { const f = figs[div.dataset.fig.split('/').pop()]; if (f) f(div); else div.parentElement.remove(); });
   }
 
+  /* ---------- ETF研究 · ETF換股(完整公開)：讀 content/etf/<研究>.md；上半部是先講結論、換股金額圖與說明，下半部是完整報告 ---------- */
+  // 報告裡「納入股票」「剔除股票」表格的前 n 名：[{ name, v(億元) }]，圖和表格用同一份數字
+  function rebalanceTop(src, title, n = 10) {
+    const part = src.split(/^### /m).find(s => s.replace(/^\d+\.\s*/, '').startsWith(title)) || '';
+    const rows = part.split(/\r?\n/).filter(l => l.startsWith('|')).map(l => l.split('|').slice(1, -1).map(c => c.trim()));
+    const col = (rows[0] || []).findIndex(c => c.startsWith('金額'));
+    return rows.filter(r => /^\d+$/.test(r[0])).slice(0, n).map(r => ({ name: r[1].replace(/\s+\S+$/, '').replace(/\\/g, ''), v: +r[col].replace(/,/g, '') }));
+  }
+  async function rebalance(el, alive, key) {
+    el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
+    let src;
+    try {
+      const r = await fetch(`content/etf/${key}.md`, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      src = await r.text();
+    } catch (e) {
+      if (alive()) el.innerHTML = `<div class="panel"><p class="mute">報告載入失敗：${esc(e.message)}</p></div>`;
+      return;
+    }
+    if (!alive()) return;
+    const at = src.search(/^## /m);   // 第一個章節之前(先講結論、圖、圖的說明)放上半部
+    el.innerHTML = `
+      <section class="lt-brief"><div class="doc reb-top">${md(src.slice(0, at).replace(/^# .*\r?\n+/, ''))}</div></section>
+      <hr class="lt-sep" aria-hidden="true">
+      <div class="panel"><h3>研究報告 ${tagOf('rebalance')}</h3><div class="doc">${md(src.slice(at))}</div></div>`;
+    const sides = [['要買的(納入)', 'var(--blue)', rebalanceTop(src, '納入股票')], ['要賣的(剔除)', 'var(--amber)', rebalanceTop(src, '剔除股票')]];
+    const max = Math.max(...sides.flatMap(s => s[2].map(r => r.v)));   // 兩邊同一個比例尺，長度可以直接比
+    el.querySelectorAll('[data-fig$="/amount.png"]').forEach(div => {
+      div.innerHTML = `<div class="reb-chart">${sides.map(([name, color, rows]) => `<div style="--c:${color}"><h4>${name} 前 ${rows.length} 名<small>億元</small></h4><ol>${
+        rows.map(r => `<li><span>${esc(r.name)}</span><b>${r.v.toFixed(1)}</b><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></li>`).join('')}</ol></div>`).join('')}</div>`;
+    });
+  }
+
   // 單一研究：ARKK、LSI 用常存 ETF 的資料(lib.js 的 load)，A 系列 ETF 跟單用自己的資料集
   async function study(el, ctx, key) {
     if (key === 'etf_follow') return etfFollow(el, ctx.alive);
+    if (key.startsWith('rebalance_')) return rebalance(el, ctx.alive, key);
     el.innerHTML = `<div class="panel"><div class="empty"><p>正在載入資料…</p></div></div>`;
     const { C, E, twList, MO, failed } = await LTETF.load();
     if (!ctx.alive()) return;
@@ -379,9 +417,9 @@
   // 目錄頁(LT.catalog)：依類別分組的研究卡片，點進去是單一研究(網址 etf/research/<研究>)
   LT.catalog({
     section: 'etf', key: 'research', name: 'ETF研究',
-    desc: '投資方式、主動式 ETF 跟單；同一個顏色代表同一系列的研究', report: true,
+    desc: '投資方式、主動式 ETF 跟單、ETF換股；同一個顏色代表同一系列的研究', report: true,
     groups: RCATS.map(c => ({ name: c.name, desc: c.desc, items: c.studies.map(x => ({
-      key: x.key, name: x.name, desc: x.desc, summary: x.summary, tags: tagOf(x.series), run: (el, ctx) => study(el, ctx, x.key),
+      key: x.key, name: x.name, desc: x.desc, summary: x.summary, tags: tagOf(x.series), report: !c.open, run: (el, ctx) => study(el, ctx, x.key),
     })) })),
   });
 })();
