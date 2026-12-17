@@ -248,7 +248,7 @@ window.LTTopics = (() => {
   // 左上角的小標會被最高的長條蓋到：縱軸上方多留一段空白
   const room = (v, k = 0.45) => { const hi = Math.max(0, ...v), lo = Math.min(0, ...v); return hi + (hi - lo) * k; };
 
-  async function staticTopic(el, ctx, key, items, brief, FIGS) {
+  async function staticTopic(el, ctx, key, items, brief, FIGS, after) {   // after(選填)：畫完後再加的東西(例如手繪圖示)
     el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
     let B;
     try {
@@ -268,6 +268,7 @@ window.LTTopics = (() => {
       if (FIGS[f]) FIGS[f](div, B);
       else div.parentElement.remove();
     });
+    if (after) after(el, B);
   }
 
   /* ---------- 台股、美股的聖誕行情(other/topics/xmas) ----------
@@ -306,6 +307,35 @@ window.LTTopics = (() => {
     div.insertAdjacentHTML('beforeend', LTChart.legend([{ name: '前後兩個時期都贏大盤，且超過 60% 的年份贏', color: UPC }, { name: '其他', color: DIM }])
       + '<p class="note">* 是校正後 p &lt; 0.05；滑過長條可以看到贏大盤的年份比例。</p>');
   }
+  /* 白板手繪風圖示：內嵌 SVG，線條用 SKETCH_DEFS 的濾鏡加一點手抖；顏色 class：沒寫是文字色、s 區塊主題色、b 台股藍、a 美股橘、f 淡淡塗色
+     XMAS_ICONS 依章節標題開頭對應(報告改標題時對不到就不放圖示)；圖示只是裝飾，aria-hidden */
+  const SKETCH_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sketchy" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/></filter></svg>`;
+  const sketch = (w, h, body, cls = '') => `<svg class="sketch ${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><g filter="url(#sketchy)">${body}</g></svg>`;
+  const XMAS_ICONS = [
+    ['一、', '<circle class="f s" cx="20" cy="20" r="12"/><circle cx="20" cy="20" r="12.5"/><path d="M29 29 L42 42 M31 28 L43 40"/><path class="s" d="M13 20 q2 -7 8 -7"/>'],
+    ['二、', '<path class="f s" d="M8 12 h32 v26 h-32 z"/><path d="M8 11 L40 12 L40 39 L9 38 Z M8 20 L40 20 M19 12 L19 38 M30 12 L30 38 M9 29 L40 29"/>'],
+    ['三、', '<path class="f s" d="M10 38 L33 11 L39 17 L16 42 Z"/><path d="M9 41 L12 31 L33 9 L40 16 L19 38 Z M12 31 L19 38 M29 13 L36 20"/><path class="s" d="M24 43 q5 -4 9 0 t9 -1"/>'],
+    ['四、', '<path d="M7 6 L8 41 L43 41"/><path class="f b" d="M13 28 h6 v13 h-6 z M23 21 h6 v20 h-6 z M33 12 h6 v29 h-6 z"/><path class="b" d="M13 41 V28 H19 V41 M23 41 V21 H29 V41 M33 41 V12 H39 V41"/>'],
+    ['五、', '<path class="f a" d="M24 7 a12 12 0 0 1 7 22 v4 h-14 v-4 a12 12 0 0 1 7 -22"/><path d="M18 33 C18 28 12 26 12 19 C12 11 18 7 24 7 C30 7 36 11 36 19 C36 26 30 28 30 33 Z M18 37 H30 M20 41 H28"/><path class="a" d="M24 1 V3 M6 7 L9 9 M42 7 L39 9 M3 20 H6 M42 20 H45"/>'],
+    ['1. ', '<path class="f s" d="M24 8 L39 38 H9 Z"/><path d="M24 8 L33 20 H28 L37 30 H30 L40 39 H8 L18 30 H11 L20 20 H15 Z M22 39 V45 H27 V39"/><path class="a" d="M24 2 V9 M20 5 H28"/><path class="s" d="M22 24 h1 M28 33 h1 M18 35 h1"/>'],
+    ['2. ', '<path class="f s" d="M7 11 h34 v9 h-34 z"/><path d="M7 11 L41 10 L41 41 L8 41 Z M7 20 H41 M15 6 V14 M33 6 V14"/><path class="b" d="M14 31 L21 37 L34 25"/>'],
+    ['3. ', '<path d="M6 6 L7 42 L43 42"/><path class="a" d="M9 25 C20 22 30 23 42 18" stroke-dasharray="4 4"/><path class="b" d="M9 17 L16 12 L22 24 L28 33 L34 29 L41 36"/>'],
+    ['4. ', '<path class="f s" d="M6 24 L17 17 V24 L28 17 V24 H42 V41 H6 Z"/><path d="M6 41 V25 L17 17 V25 L28 17 V25 H33 L34 8 H39 L40 25 H42 V41 Z M12 32 h5 M22 32 h5 M32 32 h5"/><path class="s" d="M37 5 q3 -4 6 -1"/>'],
+  ];
+  // 上半部先講結論下方的手繪示意：美股節前先漲 → 聖誕節 → 台股節後接著漲(勝率取自 JSON)
+  const xmasBoard = B => `${SKETCH_DEFS}<div class="sketch-board" role="img" aria-label="手繪示意：美股節前 5 日 ${pct0(B.big.win[2])} 的年份上漲，台股節後 5 日 ${pct0(B.big.win[1])} 的年份上漲">
+      <div>${sketch(120, 84, '<path d="M10 8 L11 74 L112 73"/><path class="a" d="M18 64 L34 55 L46 59 L64 40 L76 44 L102 18"/><path class="a" d="M90 18 L103 17 L102 30"/><path class="f a" d="M18 64 L34 55 L46 59 L64 40 L76 44 L102 18 V73 H18 Z"/>')}<b>美股：節前</b><span>${pct0(B.big.win[2])} 的年份上漲</span></div>
+      <div>${sketch(120, 84, '<path class="f s" d="M60 12 L86 68 H34 Z"/><path d="M60 13 L74 32 H67 L81 50 H72 L88 69 H32 L48 50 H39 L53 32 H46 Z M55 69 V80 H65 V69"/><path class="a" d="M60 2 L62 8 L68 8 L63 12 L65 18 L60 14 L55 18 L57 12 L52 8 L58 8 Z"/><path class="s" d="M50 40 Q60 47 70 39 M43 59 Q60 67 78 58"/><path class="b" d="M94 66 H112 V80 H94 Z M103 66 V80 M103 66 Q96 57 98 65 M103 66 Q111 57 108 65"/><path d="M12 22 V32 M7 27 H17 M8 23 L16 31 M16 23 L8 31 M104 18 V28 M99 23 H109 M100 19 L108 27 M108 19 L100 27"/>')}<b>聖誕節</b><span>以 12/24 為界</span></div>
+      <div>${sketch(120, 84, '<path d="M10 8 L11 74 L112 73"/><path class="b" d="M18 62 L32 57 L46 46 L58 49 L78 28 L102 13"/><path class="b" d="M89 13 L103 12 L100 25"/><path class="f b" d="M18 62 L32 57 L46 46 L58 49 L78 28 L102 13 V73 H18 Z"/>')}<b>台股：節後</b><span>${pct0(B.big.win[1])} 的年份上漲</span></div>
+    </div>`;
+  function xmasSketch(el, B) {
+    el.querySelector('.lt-brief .brief-items').insertAdjacentHTML('beforebegin', xmasBoard(B));
+    el.querySelectorAll('.doc .md-h2, .doc .md-h3').forEach(h => {
+      const hit = XMAS_ICONS.find(([k]) => h.textContent.trim().startsWith(k));
+      if (hit) h.insertAdjacentHTML('afterbegin', sketch(48, 48, hit[1], 'ico'));
+    });
+  }
   const XMAS_FIGS = {
     '平均路徑.png': (div, B) => {
       const P = B.path, ss = [ser('台股', P.tw, UPC), ser('美股', P.us, USC),
@@ -335,7 +365,7 @@ window.LTTopics = (() => {
     ['研究問題', '聖誕節前後，台股和美股是不是真的比較會漲？哪些產業比較強？'],
     ['怎麼看', '以 12/24(含)以前最後一個交易日為分界，看前後各 5 個交易日的漲跌。'],
     ['怎麼比較', '大盤和全年任意 5 個交易日比；產業和大盤比，並考慮一次比較很多產業的影響。'],
-    ['期間', '1990～2025 年，共 36 次。']], xmasBig, XMAS_FIGS);
+    ['期間', '1990～2025 年，共 36 次。']], xmasBig, XMAS_FIGS, xmasSketch);
 
   /* ---------- 美股四巫日表現怎樣？(other/topics/witching) ----------
      資料集 topics_static 的 witching.json(研究資料夾 程式/網頁.py 產生，repo 裡已算好，不每天更新)：
