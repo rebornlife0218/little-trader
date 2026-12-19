@@ -512,6 +512,25 @@
   /* ETF 配息課稅：說明文字較長的表格允許換行 */
   table.tx-src td, table.tx-src th{white-space:normal;}
   table.tx-src td:first-child{white-space:nowrap;}
+  /* ETF介紹分四大類：頁首目錄(pk-toc，點了捲到該類)與大類小標題(pk-part，左邊用 ETF 區塊色的直線) */
+  .pk-toc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 6px;}
+  .pk-toc a{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);text-decoration:none;font-size:13.5px;}
+  .pk-toc a:hover{border-color:var(--sec);}
+  .pk-toc a b{color:var(--sec);font-weight:700;}
+  .pk-part{display:flex;align-items:center;gap:12px;margin:26px 0 10px;padding-left:10px;border-left:3px solid var(--sec);font-size:19px;line-height:1.3;scroll-margin-top:72px;
+    font-family:'Ink Free','DFKai-SB','BiauKai','Kaiti TC','TW-Kai','標楷體','KaiTi','STKaiti',var(--font-body);font-weight:400;}
+  .pk-part b{color:var(--sec);font-weight:400;}
+  .pk-part small{display:block;margin-top:2px;font-family:var(--font-body);font-size:12.5px;font-weight:400;color:var(--mute);}
+  /* 手繪小插圖：線條用文字色，重點(pk-acc)用 ETF 區塊色；pk-dash 虛線、pk-thin 細線 */
+  .pk-doodle{flex:none;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9;}
+  .pk-doodle .pk-acc{stroke:var(--sec);}
+  .pk-doodle .pk-dash{stroke-dasharray:4 4;}
+  .pk-doodle .pk-thin{stroke-width:1.5;opacity:.6;}
+  .pk-doodle-l{width:58px;height:40px;transform:rotate(-3deg);}
+  .pk-doodle-s{width:34px;height:24px;}
+  .pk-part:nth-of-type(even) .pk-doodle-l{transform:rotate(3deg);}
+  .pk-toc + .pk-part{margin-top:16px;}
+  @media (max-width:640px){ .pk-toc{grid-template-columns:repeat(2,minmax(0,1fr));} .pk-toc a{gap:6px;padding:8px 9px;font-size:13px;} .pk-toc .pk-doodle-s{width:28px;height:20px;} }
   /* ETF介紹的表格(pk-track)：每格都換行、靠上對齊，各表依欄位給最小寬度(pk-cls 種類、pk-cmp 被動與主動、pk-meth 追蹤方法、pk-cost 成本、pk-src 配息來源)；
      追蹤方法的例子拆成「代號＋名稱」與一句說明；種類表用分組列(pk-grp)分被動式、主動式，不用合併儲存格，手機才排得成卡片 */
   table.pk-track td{text-align:left;white-space:normal;vertical-align:top;font-family:var(--font-body);line-height:1.6;}

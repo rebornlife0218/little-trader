@@ -1,14 +1,31 @@
-/* ETF · ETF大禮包 › ETF介紹(etf/pack/intro，目錄頁在 pack.js)：ETF 是什麼、種類、被動與主動的差別、怎麼追蹤指數、成本(內扣費用組成)、配息與總報酬、配息來源(54C 等)、收益平準金、折溢價(靜態內容，共用函式在 lib.js) */
+/* ETF · ETF大禮包 › ETF介紹(etf/pack/intro，目錄頁在 pack.js)：頁首目錄＋四大類(各有白板手繪風小插圖) —— 一、認識 ETF(是什麼、種類)；二、怎麼運作(被動與主動的差別、怎麼追蹤指數)；三、買賣與持有成本(內扣費用組成、折溢價)；四、配息(配息與總報酬、配息來源 54C 等、收益平準金)(靜態內容，共用函式在 lib.js) */
 (() => {
   const { esc } = LTETF;
   const PREMIUM_REFS = [
     { name: '臺灣證券交易所 · ETF 盤中預估淨值與折溢價', desc: '各檔國內 ETF 的市價、預估淨值與折溢價率，盤中即時揭露',
       url: 'https://mis.twse.com.tw/stock/various-areas/etf-price/indicator-disclosure-etf?lang=zhHant' },
   ];
+  // 四大類：一、認識 ETF；二、怎麼運作；三、買賣與持有成本；四、配息。頁首目錄點了捲到該類的小標題
+  const PARTS = [['pk-know', '認識 ETF', '它是什麼、有哪幾種'], ['pk-work', 'ETF 怎麼運作', '持股由誰決定、怎麼貼近指數'],
+    ['pk-cost', '買賣與持有成本', '持有要付多少、買賣會不會買貴'], ['pk-div', '配息', '配息是什麼、錢從哪來']];
+  // 白板手繪風的小插圖(和首頁同一種做法：SVG 線條套 #pkRough 濾鏡畫出手畫的抖動；aria-hidden 純裝飾)
+  // 一、一籃子股票；二、ETF(虛線)貼著指數(實線)走；三、價格標籤＋%；四、存錢筒接住掉下來的配息
+  const PK_FILTER = '<svg class="wb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="pkRough"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></svg>';
+  const DOODLES = [
+    '<circle cx="21" cy="17" r="5"/><circle cx="32" cy="13" r="6"/><circle cx="43" cy="17" r="5" class="pk-acc"/><path d="M7 21 H57 L51 40 H13 Z"/><path d="M22 25 L24 36 M32 25 V36 M42 25 L40 36"/>',
+    '<path d="M5 40 H60 M5 40 V5" class="pk-thin"/><polyline points="8,34 17,27 26,30 35,18 44,22 52,10 59,12"/><polyline points="8,37 17,30 26,33 35,21 44,25 52,14 59,16" class="pk-acc pk-dash"/>',
+    '<path d="M8 10 H32 L47 24 L32 38 H8 Z"/><circle cx="14" cy="24" r="2.5"/><path d="M21 31 L32 17" class="pk-acc"/><circle cx="22" cy="18.5" r="2" class="pk-acc"/><circle cx="31" cy="29.5" r="2" class="pk-acc"/><circle cx="55" cy="32" r="6"/><path d="M55 28.5 V35.5"/>',
+    '<circle cx="32" cy="6" r="4" class="pk-acc"/><path d="M32 12 V16 M29 14 L32 17 L35 14" class="pk-acc pk-thin"/><path d="M12 30 Q12 19 30 19 Q48 19 50 27 L56 27 L56 33 L50 34 Q47 40 40 40 L40 43 L34 43 L34 40 L26 40 L26 43 L20 43 L20 39 Q12 36 12 30 Z"/><path d="M27 23 H37"/><circle cx="44" cy="25" r="1.2"/>',
+  ];
+  const doodle = (i, cls) => `<svg class="pk-doodle ${cls}" viewBox="0 0 64 44" aria-hidden="true" focusable="false"><g filter="url(#pkRough)">${DOODLES[i]}</g></svg>`;
+  const part = i => `<h2 class="pk-part" id="${PARTS[i][0]}">${doodle(i, 'pk-doodle-l')}<span><b>${'一二三四'[i]}、</b>${PARTS[i][1]}<small>${PARTS[i][2]}</small></span></h2>`;
   LTETF.pages.intro = {
     run(el) {
       el.innerHTML = `
         <div class="pk-pane" data-pane="intro">
+          ${PK_FILTER}
+          <nav class="pk-toc" aria-label="本頁目錄">${PARTS.map(([id, t], i) => `<a href="#${id}">${doodle(i, 'pk-doodle-s')}<span><b>${'一二三四'[i]}</b> ${t}</span></a>`).join('')}</nav>
+          ${part(0)}
           <div class="panel doc">
             <h3>什麼是 ETF</h3>
             <p><b>ETF</b>(Exchange Traded Fund，交易所交易基金，台灣常稱「指數股票型基金」)是在證券交易所掛牌、可以像股票一樣在盤中隨時買賣的基金。基金依指數規則(被動式)或經理人判斷(主動式)持有一籃子資產：多數是股票等權益證券或債券；也有主要持有期貨、搭配現金與保證金的期貨型 ETF(例如黃金、原油期貨)；槓桿型與反向型則用期貨、交換契約等衍生性商品，放大或反向追蹤指數的單日漲跌。</p>
@@ -41,13 +58,13 @@
             </table></div>
             <div class="doc" style="margin-top:12px;">
               <ul>
-                <li><b>被動式 vs 主動式</b>：被動式 ETF 依指數規則持股，費用較低；主動式 ETF 由經理人選股、目標是打敗指數，費用通常較高(詳見下一段)。</li>
                 <li><b>國內成分 vs 國外成分</b>：尾碼看不出來，要看追蹤的指數或投資範圍。國外成分 ETF(例如美國股票、美國公債)多了<b>匯率風險</b>與時差，淨值以國外收盤計算，台股盤中的價格比較容易出現折溢價。</li>
                 <li><b>風險由低到高</b>(證交所投資人教育的排列)：一般台股 ETF → 海外股債 ETF(跨市場、匯率) → 期貨 ETF(期現貨價差、轉倉風險) → 槓桿/反向 ETF(長期報酬偏離倍數，限制較多)。期貨與槓反 ETF 屬於需要簽署風險預告書的商品。</li>
               </ul>
               <p class="mute" style="font-size:12px;">備註：新類型持續推出，以證交所公告為準。</p>
             </div>
           </div>
+          ${part(1)}
           <div class="panel doc">
             <h3>被動型與主動型 ETF 的差別</h3>
             <p>兩者都在交易所掛牌、像股票一樣買賣，差別在<b>持股由誰決定</b>：被動型照指數規則買，主動型由經理人挑。</p>
@@ -84,9 +101,9 @@
               <li><b>指數怎麼決定權重</b>：市值加權(最常見，大公司權重高，例如臺灣 50 指數)、等權重、股利率加權(高股息指數常用)、因子或規則加權(低波動、品質)，並常設單一成分股的權重上限。ETF 的特性其實是由它追蹤的<b>指數規則</b>決定的。</li>
               <li><b>定期調整</b>：指數會定期審核成分股(例如每季或每半年)，ETF 跟著換股；換股頻率越高、週轉率越大，交易成本越高。</li>
               <li><b>追蹤誤差與追蹤差距</b>：追蹤差距是一段期間 ETF 報酬與指數報酬的差(主要來自費用)；追蹤誤差是兩者每日報酬差異的標準差(衡量貼得穩不穩)。</li>
-              <li><b>實物申購買回</b>：參與券商可以用一籃子成分股向投信換 ETF，或反過來，市價偏離淨值時就有套利空間，所以大型 ETF 的折溢價通常很小。</li>
             </ul>
           </div>
+          ${part(2)}
           <div class="panel doc">
             <h3>持有 ETF 的成本</h3>
             <p>持有 ETF 的成本分成兩類：<b>內扣費用</b>從基金資產裡扣，不會出現在你的帳單上；<b>交易成本</b>是你自己買賣時付的。</p>
@@ -105,9 +122,26 @@
             <ul>
               <li><b>看總費用率</b>：前五項加總除以基金平均規模，就是投信每年公告的「總費用率」，比只看經理費更準確。費用率每年差 0.3%，存 20 年後的差距就很明顯，同樣追蹤臺灣 50 指數的 0050 與 006208 就常被拿來比較費用。</li>
               <li><b>交易成本</b>：買賣時的券商手續費(上限 0.1425%，通常有折扣)；賣出時的證券交易稅，股票型 ETF 為 0.1%，比個股的 0.3% 低。<b>債券型 ETF</b>(被動式，尾碼 B、C)目前停徵證券交易稅，交易稅為 0；但<b>主動式債券 ETF</b>(尾碼 D)不適用停徵，賣出時仍要繳 0.1%。</li>
-              <li><b>追蹤誤差</b>：ETF 的報酬與指數的差距，來自費用、現金部位、換股時點等，越小越好。</li>
+              <li><b>費用會反映在追蹤差距</b>：ETF 報酬落後指數的部分主要來自內扣費用，追蹤差距與追蹤誤差的定義見<a href="#pk-work">二、ETF 怎麼運作</a>。</li>
             </ul>
           </div>
+          <div class="panel">
+            <h3>ETF 折溢價</h3>
+            ${PREMIUM_REFS.map(r => `<a class="linkcard" href="${r.url}" target="_blank" rel="noopener">
+              <div><b>${esc(r.name)}</b><small>${esc(r.desc)}</small><small>${esc(r.url)}</small></div><span class="go">前往 ↗</span></a>`).join('')}
+            <div class="doc" style="margin-top:12px;">
+              <p>ETF 在交易所買賣的價格(市價)由買賣雙方決定，不一定等於它實際持有資產的價值(淨值)。兩者的差距就是折溢價：</p>
+              <div class="formula">折溢價率 ＝ (市價 − 淨值) ÷ 淨值</div>
+              <ul>
+                <li><b>溢價(正值)</b>：市價高於淨值，買進等於用比實際價值更貴的價格買。熱門 ETF 搶購時容易出現。</li>
+                <li><b>折價(負值)</b>：市價低於淨值，賣出等於用比實際價值更便宜的價格賣。市場恐慌或流動性差時容易出現。</li>
+                <li><b>為什麼大型 ETF 的折溢價通常很小</b>：參與券商可以用一籃子成分股向投信換 ETF(實物申購)，或反過來把 ETF 換回成分股(實物買回)，市價偏離淨值時就有套利空間，價格會被拉回淨值附近。</li>
+              </ul>
+              <p>盤中看的是「預估淨值」，由投信依成分股即時報價推算。折溢價過大時，日後價格可能向淨值靠攏，追高溢價的 ETF 要特別留意這個風險。</p>
+              <p>自營商怎麼把價格拉回淨值、哪些 ETF 與哪些時候容易買貴，見 <a href="etf/pack/premium">ETF折溢價</a>。</p>
+            </div>
+          </div>
+          ${part(3)}
           <div class="panel doc">
             <h3>配息與總報酬</h3>
             <p>ETF 配息時，<b>淨值會同時扣掉配出去的金額</b>(除息)，所以配息本身不是額外賺到的錢，而是把基金裡的錢拿一部分給你。真正的報酬要看<b>總報酬</b>(股價漲跌 + 配息)：</p>
@@ -149,21 +183,6 @@
               <li><b>不是每檔 ETF 都有</b>：只有信託契約訂有收益平準金機制的配息型 ETF 才會提列；不配息的 ETF 沒有這個問題。</li>
               <li><b>怎麼看</b>：投信公告配息時會列出平準金的比例。判斷一檔 ETF 的配息能力，要看扣掉平準金之後的配息，以及長期的總報酬，而不是只看殖利率。</li>
             </ul>
-          </div>
-          <div class="panel">
-            <h3>ETF 折溢價</h3>
-            ${PREMIUM_REFS.map(r => `<a class="linkcard" href="${r.url}" target="_blank" rel="noopener">
-              <div><b>${esc(r.name)}</b><small>${esc(r.desc)}</small><small>${esc(r.url)}</small></div><span class="go">前往 ↗</span></a>`).join('')}
-            <div class="doc" style="margin-top:12px;">
-              <p>ETF 在交易所買賣的價格(市價)由買賣雙方決定，不一定等於它實際持有資產的價值(淨值)。兩者的差距就是折溢價：</p>
-              <div class="formula">折溢價率 ＝ (市價 − 淨值) ÷ 淨值</div>
-              <ul>
-                <li><b>溢價(正值)</b>：市價高於淨值，買進等於用比實際價值更貴的價格買。熱門 ETF 搶購時容易出現。</li>
-                <li><b>折價(負值)</b>：市價低於淨值，賣出等於用比實際價值更便宜的價格賣。市場恐慌或流動性差時容易出現。</li>
-              </ul>
-              <p>盤中看的是「預估淨值」，由投信依成分股即時報價推算。折溢價過大時，日後價格可能向淨值靠攏，追高溢價的 ETF 要特別留意這個風險。</p>
-              <p>自營商怎麼把價格拉回淨值、哪些 ETF 與哪些時候容易買貴，見 <a href="etf/pack/premium">ETF折溢價</a>。</p>
-            </div>
           </div>
         </div>`;
     },
