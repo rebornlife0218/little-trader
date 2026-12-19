@@ -31,7 +31,11 @@ DATASET = 'earnings'
 API = 'https://api.nasdaq.com/api/calendar/earnings'
 ECON_API = 'https://api.nasdaq.com/api/calendar/economicevents'
 HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
-           'Accept': 'application/json, text/plain, */*', 'Origin': 'https://www.nasdaq.com', 'Referer': 'https://www.nasdaq.com/'}
+           'Accept': 'application/json, text/plain, */*', 'Origin': 'https://www.nasdaq.com', 'Referer': 'https://www.nasdaq.com/',
+           # 2026/12 起少了這些瀏覽器標頭，api.nasdaq.com 就不回應(逾時)
+           'Accept-Language': 'en-US,en;q=0.9', 'sec-ch-ua': '"Chromium";v="130", "Google Chrome";v="130"',
+           'sec-ch-ua-mobile': '?0', 'sec-ch-ua-platform': '"Windows"',
+           'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'cors', 'sec-fetch-site': 'same-site'}
 NY = ZoneInfo('America/New_York')
 TW = ZoneInfo('Asia/Taipei')
 # 台灣：國家統計發布時間表(機關代碼, 項目名稱) → 事件名稱

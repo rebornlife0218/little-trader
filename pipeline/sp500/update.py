@@ -78,9 +78,12 @@ def tiingo_series(t, key):
     if not f.exists() and key:
         CACHE.mkdir(parents=True, exist_ok=True)
         r = requests.get(f'https://api.tiingo.com/tiingo/daily/{t.lower()}/prices',
-                         params={'startDate': '1995-01-01', 'token': key, 'columns': 'adjClose,close,volume'}, timeout=60)
+                         params={'startDate': '1995-01-01', 'token': key}, timeout=60)   # 不用 columns 參數：2026/12 起加了會少掉 date
         if r.status_code == 200 and r.text.startswith('['):
             rows = r.json()
+            if rows and not all(k in rows[0] for k in ('date', 'adjClose')):
+                print(f'Tiingo {t} 回傳格式不同，略過：{r.text[:200]}', file=sys.stderr)
+                return None, None
             f.write_text(json.dumps({'d': [x['date'][:10] for x in rows], 'c': [x['adjClose'] for x in rows],
                                      'dv': [round((x.get('close') or 0) * (x.get('volume') or 0)) for x in rows]}))
         elif 'allocation' in r.text.lower() or r.status_code == 429:
