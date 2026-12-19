@@ -1,0 +1,13 @@
+{
+  "dataset": "earnings",
+  "updated_at": "2026-12-19 20:49",
+  "version": "202612192049",
+  "timezone": "Asia/Taipei",
+  "source": {
+    "name": "Nasdaq Earnings Calendar、Economic Calendar",
+    "url": "https://www.nasdaq.com/market-activity/earnings"
+  },
+  "schedule": "每天 07:30、20:00(台北時間)",
+  "companies": 143,
+  "updated_utc": "2026-12-19T12:49Z"
+}
