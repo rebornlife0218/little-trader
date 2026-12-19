@@ -230,7 +230,14 @@ def main():
         start = '1999-09-01'
     else:
         start = (pd.Timestamp(old['q'][-3]['start']) - pd.Timedelta(days=120)).strftime('%Y-%m-%d')
-    bench = yahoo_close(['SPY', '^IRX'], start)
+    for i in range(3):   # yfinance 偶爾 'database is locked' 下載失敗：沒有 SPY 就沒有交易日，所有股票都會改向 Tiingo 下載而超過上限
+        bench = yahoo_close(['SPY', '^IRX'], start)
+        if bench['SPY'].notna().any():
+            break
+        print(f'Yahoo 下載 SPY 失敗({i + 1}/3)，重試', file=sys.stderr)
+        time.sleep(10 * (i + 1))
+    else:
+        sys.exit('Yahoo 下載 SPY 失敗，停止(不向 Tiingo 下載)')
     days = pd.DatetimeIndex(bench['SPY'].dropna().index)
     qends = [q for q in quarter_ends(days)]
     irx = bench['^IRX'].reindex(days).ffill() / 100
