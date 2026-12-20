@@ -4,7 +4,8 @@
      LTChart.bars(el, { x, series:[{ name, y, color, colors }], ... })(colors：每根長條各自的顏色，可省略；stack:true 時堆疊，正值往上、負值往下疊)
    共通選項：height、xFmt(x)、yFmt(y)、xType:'date'|'num'、refY:[{ y, label, color }]、
             refX:[{ x, label, color }]、bandX:[{ from, to, label, color }](橫向區間的淡色底，例如每年都有的支出)、points:[{ x, y, label, color }]、yMin、yMax、tipFmt、
-            yTicks(lo, hi)(自訂 y 軸刻度，例如對數座標)、title(主圖左上角的小標)、xAll(每個 x 都標刻度，適合 12 個月份這種少量類別；長條圖放不下時刻度文字自動斜放 45°)
+            yTicks(lo, hi)(自訂 y 軸刻度，例如對數座標)、title(主圖左上角的小標)、xAll(每個 x 都標刻度，適合 12 個月份這種少量類別；長條圖放不下時刻度文字自動斜放 45°，斜放還太擠就改直排)；
+            提示框依左右空間放十字線右邊或左邊，兩邊都放不下時名稱和數值拆兩行
    右側 y 軸：series 加 axis:'right'(長條圖中畫成折線＋圓點)，搭配 y2Min、y2Max、y2Fmt；refY 也可加 axis:'right'
    下方子圖(折線圖)：lower:{ height, series:[{ name, y, color, width }], yMin, yMax, yFmt, tipFmt, label, fill, points:[{ x, y, label, color }] }
             畫在同一張圖的下方，共用 x 軸與十字線，例如權益曲線下方接回撤(fill:true 時從 0 往下塗色)
@@ -50,7 +51,10 @@ const LTChart = (() => {
     // 長條圖每個類別都標刻度(xAll)時，類別太窄(手機)放不下就把刻度文字斜放 45°，底部多留空間
     const textW = s => [...s].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 10.5 : 6.2), 0);
     const labelW = kind === 'bars' && o.xAll ? Math.max(...o.x.map(v => textW(String(xFmt(v))))) : 0;
-    const tilt = labelW > 0 && labelW > (W - PAD.l - r) / xs.length - 6, extra = tilt ? Math.ceil(labelW * 0.71) : 0;
+    // 斜放後相鄰刻度的間距(類別寬 × 0.71)還不到一行字高(例如手機上 18 個產業)，改成直排：一個字一行，由上往下
+    const bandW = (W - PAD.l - r) / xs.length, tilt = labelW > 0 && labelW > bandW - 6, vert = tilt && bandW * 0.71 < 12.5;
+    const vChars = v => [...String(xFmt(v))].filter(c => c.trim());
+    const VL = 11, extra = vert ? Math.max(...o.x.map(v => vChars(v).length)) * VL - 6 : tilt ? Math.ceil(labelW * 0.71) : 0;
     const xl = o.xLabel ? 18 : 0;   // 橫軸標題多留的高度
     const H = (o.height || 260) + lh + gap + extra + xl, pb = PAD.b + extra + xl;
     const LS = o.series.filter(s => s.axis !== 'right');
@@ -87,6 +91,7 @@ const LTChart = (() => {
         return `<text x="${ax}" y="${H - 8 - xl}" font-size="10.5" text-anchor="${anchor}" fill="var(--mute)">${esc(t)}</text>`;
       }
       const y = H - pb + 12;   // 從刻度下方往左下斜放
+      if (vert) return `<text font-size="10.5" text-anchor="middle" fill="var(--mute)">${vChars(o.x[i]).map((c, k) => `<tspan x="${x}" y="${y + k * VL}">${esc(c)}</tspan>`).join('')}</text>`;
       return `<text x="${x + 4}" y="${y}" font-size="10.5" text-anchor="end" transform="rotate(-45 ${x + 4} ${y})" fill="var(--mute)">${esc(xFmt(o.x[i]))}</text>`;
     }).join('');
     if (o.xLabel) g += `<text x="${PAD.l + iw / 2}" y="${H - 5}" font-size="11.5" text-anchor="middle" fill="var(--mute)">${esc(o.xLabel)}</text>`;
@@ -168,11 +173,23 @@ const LTChart = (() => {
       const cx = kind === 'bars' ? f.X(i) : f.X(f.xs[i]);
       cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
       tip.innerHTML = `<b>${esc(f.xFmt(o.x[i], true))}</b>` + o.series.filter(s => !s.noTip).map(s => Number.isFinite(s.y[i])
-        ? `<div><i style="background:${s.color}"></i>${esc(s.name)}　${esc(tipFmt(s, s.y[i], i))}</div>` : '').join('')
-        + (o.lower ? o.lower.series.filter(s => Number.isFinite(s.y[i])).map(s => `<div><i style="background:${s.color}"></i>${esc(s.name)}　${esc((o.lower.tipFmt || ((_, v) => f.L.fmt(v)))(s, s.y[i], i))}</div>`).join('') : '');
+        ? `<div><i style="background:${s.color}"></i>${esc(s.name)}<span class="v">${esc(tipFmt(s, s.y[i], i))}</span></div>` : '').join('')
+        + (o.lower ? o.lower.series.filter(s => Number.isFinite(s.y[i])).map(s => `<div><i style="background:${s.color}"></i>${esc(s.name)}<span class="v">${esc((o.lower.tipFmt || ((_, v) => f.L.fmt(v)))(s, s.y[i], i))}</span></div>`).join('') : '');
       tip.style.display = 'block';
-      const tw = tip.offsetWidth;
-      tip.style.left = (cx + 12 + tw > f.W ? cx - tw - 12 : cx + 12) + 'px';
+      // 依圖框左右剩下的空間決定放十字線右邊或左邊；兩邊都放不下就把名稱和數值拆兩行，還是放不下就貼齊圖框、文字自動換行
+      const place = () => {
+        const tw = tip.offsetWidth, roomR = f.W - cx - 14, roomL = cx - 14;
+        if (tw <= roomR) return cx + 12;
+        if (tw <= roomL) return cx - 12 - tw;
+        return null;
+      };
+      tip.classList.remove('wrap'); tip.style.maxWidth = '';
+      let left = place();
+      if (left == null) {
+        tip.classList.add('wrap'); tip.style.maxWidth = (f.W - 4) + 'px';
+        left = place() ?? Math.min(Math.max(2, cx - tip.offsetWidth / 2), f.W - tip.offsetWidth - 2);
+      }
+      tip.style.left = left + 'px';
       tip.style.top = PAD.t + 'px';
     };
     const leave = () => { tip.style.display = 'none'; cross.style.display = 'none'; };
