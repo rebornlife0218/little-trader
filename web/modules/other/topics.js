@@ -9,6 +9,7 @@
      (研究資料夾 程式/分析.py 輸出的 網頁.json，不每天更新)；報告裡的圖依 JSON 重畫(FCN_FIGS)
    · 台股、美股的聖誕行情(other/topics/xmas)、美股四巫日表現怎樣？(other/topics/witching)：資料集 topics_static 的 xmas.json、witching.json
      (研究資料夾 程式/網頁.py 產生，不每天更新)；上半部是先講結論＋第一張圖與解說(brief_note)，報告裡的圖依 JSON 重畫(XMAS_FIGS、WITCHING_FIGS)
+   · 台股、美股的元月效應(other/topics/january)：資料集 topics_static 的 january.json，作法同上(JAN_FIGS)
    · 美股 23 小時交易，對我們有什麼影響？(other/topics/us23h)：給一般投資人看的白話文章，不是研究報告，整篇公開(不分上下半、不用登入)；
      文章是公開的 web/content/topics/us23h.md(fetch 直接讀，不經過資料集)，開頭的 > **一分鐘看懂** 會放到頁面最上方；
      時段對照圖是手繪風靜態圖 assets/img/us23h-hours.svg(scripts/figs/us23h-hours.py 產生)
@@ -410,6 +411,46 @@ window.LTTopics = (() => {
     ['怎麼比較', '四個月份互相比，也和不是四巫日的其他週五比。'],
     ['期間', '1990～2026 年，共 147 次。']], witchBig, WITCHING_FIGS);
 
+  /* ---------- 台股、美股的元月效應(other/topics/january) ----------
+     資料集 topics_static 的 january.json(研究資料夾 程式/網頁.py 產生，repo 裡已算好，不每天更新)：
+       size(小型股 − 大型股，各月份平均)、mkt(大盤各月份平均)、dec(依市值分十組，1 月比十組平均多賺多少)、
+       turn(每個月底最後一天＋下個月頭 5 天，小型股比平常多賺多少；index 0 = 1→2 月)、path(跨年前後每天累計，d = -16 時為 0)、brief_note、report
+     長條圖用灰底(bandX)標出 1 月或跨年；報告 PNG 是其他月份變淡，網頁版解說由 網頁.py 改寫成「灰底」 */
+  const JM = Array.from({ length: 12 }, (_, i) => `${i + 1} 月`);
+  const jpct = v => (Math.abs(v) < 0.05 ? '0' : (v > 0 ? '+' : '') + v.toFixed(1)) + '%';
+  const janSS = (D, tw = '台股', us = '美股') => [ser(tw, D.tw, UPC), ser(us, D.us, USC)];
+  function janMonths(div, D, label, title, band, x = JM) {
+    const [a] = parts(div, 1), ss = janSS(D);
+    LTChart.bars(a, { x, xFmt: v => v, xAll: true, height: 240, label, title, yMax: room([...D.tw, ...D.us], 0.25), yFmt: v => v.toFixed(0) + '%',
+      series: ss, refY: [{ y: 0 }], bandX: [{ from: band, to: band }], tipFmt: (s, v) => jpct(v) });
+    a.insertAdjacentHTML('afterend', LTChart.legend(ss));
+  }
+  const janBig = (div, B) => janMonths(div, B.size, '小型股比大型股多賺多少，各月份平均(2001～2025 年)', '最小 20% − 最大 20%(各月份平均)', '1 月');
+  const JAN_FIGS = {
+    '大盤各月.png': (div, B) => janMonths(div, B.mkt, '大盤每個月的平均漲跌(2001～2025 年)', '大盤平均漲跌(2001～2025 年，不含股息)', '1 月'),
+    '規模十組.png': (div, B) => {
+      const D = B.dec, x = ['最小', ...Array.from({ length: 8 }, (_, i) => String(i + 2)), '最大'];
+      const ss = [ser('美股 1927～2000 年', D.us0, DIM), ser('美股 2001～2025 年', D.us, USC), ser('台股 2001～2025 年', D.tw, UPC)];
+      LTChart.bars(div, { x, xFmt: v => v, xAll: true, height: 260, label: '1 月比所有股票平均多賺多少，依市值由小到大分十組', title: '1 月比平均多賺(依市值分十組)',
+        yMax: room([...D.us0, ...D.us, ...D.tw], 0.2), yFmt: v => v.toFixed(0) + '%', series: ss, refY: [{ y: 0 }], tipFmt: (s, v) => jpct(v) });
+      withLegend(div, ss);
+    },
+    '跨年路徑.png': (div, B) => {
+      const P = B.path, ss = [{ name: '美股 1927～2000 年', y: P.us0, color: DIM, dash: '5 4', width: 1.8 }, ser('美股 2001～2026 年', P.us, USC), ser('台股 2001～2026 年', P.tw, UPC)];
+      LTChart.line(div, { x: P.d, xType: 'num', xFmt: d => (d < 0 ? `前 ${-d} 日` : `第 ${d + 1} 天`), height: 260,
+        label: '跨年前後，小型股比平常累計多賺多少', title: '小型股比平常累計多賺', series: ss, refY: [{ y: 0 }],
+        yMax: room([...P.us0, ...P.us, ...P.tw], 0.2), bandX: [{ from: -1, to: 4 }], yFmt: v => v.toFixed(0) + '%', tipFmt: (s, v) => jpct(v) });
+      withLegend(div, ss, '灰底是 12 月最後一個交易日(前 1 日)加新年頭 5 個交易日(第 1～5 天)。');
+    },
+    '各月初.png': (div, B) => janMonths(div, B.turn, '每個月底最後一天＋下個月頭 5 天，小型股比平常多賺多少(2001～2026 年)', '小型股比平常多賺(2001～2026 年)', '12→1 月',
+      JM.map((_, i) => `${i + 1}→${(i + 1) % 12 + 1} 月`)),
+  };
+  const january = (el, ctx) => staticTopic(el, ctx, 'january', [
+    ['研究問題', '1 月股票是不是特別會漲？小型股、去年跌最多的股票，1 月是不是特別強？台股和美股一樣嗎？'],
+    ['怎麼看', '每個月依市值分組，看小型股比大型股多賺多少；也看跨年前後每天的變化。'],
+    ['怎麼比較', '1 月和其他 11 個月比；跨年那幾天和其他月份的月底到月初比。'],
+    ['期間', '美股 1927 年起、台股大盤 1972 年起、台股個股 2001 年起，到 2025 年；分成 2000 年以前、2001～2012、2013～2025 年三段。']], janBig, JAN_FIGS);
+
   // 白話文章(整篇公開)：讀 content/topics/<話題>.md，拿掉第一行標題(頁首已有)；圖片直接寫網站上的路徑(例如 assets/img/xxx.svg)
   async function article(key, el, ctx) {
     el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
@@ -429,6 +470,10 @@ window.LTTopics = (() => {
   // 近期話題：依發布時間排序(新的在前)，date 是上架日期
   // soon: '修改中'：只列出標題，點不進去，首頁不列；repo 與資料分支都是公開的，報告內容定稿前不要放進來
   const TOPICS = [
+    { key: 'january', name: '台股、美股的元月效應', date: '2026-12-22',
+      desc: '1 月股票是不是特別會漲？小型股和去年跌最多的股票，1 月是不是特別強？台股和美股一樣嗎？',
+      summary: '美股小型股 1 月比大型股強，但越來越小，現在只剩跨年那幾天；台股看不出元月效應。',
+      run: (el, ctx) => january(el, ctx) },
     { key: 'xmas', name: '台股、美股的聖誕行情', date: '2026-12-15',
       desc: '聖誕節前後，台股和美股是不是真的比較會漲？哪些產業比較強？',
       summary: '台股漲在聖誕節後、美股偏向節前；產業差異多半不顯著，直接買大盤就好。',
@@ -459,5 +504,5 @@ window.LTTopics = (() => {
     groups: [{ name: '', items: [...TOPICS].sort((a, b) => b.date.localeCompare(a.date))
       .map(x => ({ ...x, tags: `${x.date.replaceAll('-', '/')} 發布` })) }],
   });
-  return { nsf10, whosold, fcn, xmas, witching };
+  return { nsf10, whosold, fcn, xmas, witching, january };
 })();

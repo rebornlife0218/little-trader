@@ -6,7 +6,8 @@
                 圖片改成 fcn/檔名.png 就是 reports/fcn.md；流程圖 圖/流程.svg 複製成 web/assets/img/fcn-flow.svg)
   xmas.json     台股、美股的聖誕行情(研究在 pipeline/其他策略/聖誕行情，本機、不進版控)
   witching.json 美股四巫日表現怎樣？(研究在 pipeline/其他策略/四巫日，本機、不進版控)
-                這兩份由研究資料夾的 程式/網頁.py 產生 reports/<話題>.json(圖表資料與上半部圖下解說 brief_note)和 <話題>.md
+  january.json  台股、美股的元月效應(研究在 pipeline/其他策略/元月效應，本機、不進版控)
+                這三份由研究資料夾的 程式/網頁.py 產生 reports/<話題>.json(圖表資料與上半部圖下解說 brief_note)和 <話題>.md
                 (README 去掉先講結論下的第一張圖與解說，圖片改成 <話題>/檔名.png)
 
 報告與圖表資料都已經算好、存在 repo 的 reports/：
@@ -29,7 +30,7 @@ from common import dataset_dir, write_json, write_meta  # noqa: E402
 
 NAME = 'topics_static'
 REPORTS = HERE / 'reports'
-TOPICS = ['whosold', 'fcn', 'xmas', 'witching']
+TOPICS = ['whosold', 'fcn', 'xmas', 'witching', 'january']
 BANNED = ('證交所', '櫃買中心', '期交所', 'TWSE', 'TPEx', 'CM')   # 網頁不寫資料來源(CLAUDE.md)
 
 
