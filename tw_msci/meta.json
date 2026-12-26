@@ -1,0 +1,12 @@
+{
+  "dataset": "tw_msci",
+  "updated_at": "2026-12-01 16:53",
+  "version": "202612011653",
+  "timezone": "Asia/Taipei",
+  "source": {
+    "name": "MSCI 增刪名單與台股日資料(本機計算)",
+    "url": ""
+  },
+  "schedule": "不定期(研究更新時手動執行)",
+  "asof": "2026-11-30"
+}

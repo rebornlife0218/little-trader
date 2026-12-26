@@ -1,0 +1,13 @@
+{
+  "dataset": "stock_retire",
+  "updated_at": "2026-12-26 17:53",
+  "version": "202612261753",
+  "timezone": "Asia/Taipei",
+  "source": {
+    "name": "CM(本機 PostgreSQL：ETF 配息 cm.tw_etf_dividend、個股股利 cm.tw_dividend_policy)、臺灣證券交易所(加權報酬指數)",
+    "url": ""
+  },
+  "schedule": "每天(本機排程)",
+  "etfs": 377,
+  "stocks": 2000
+}
