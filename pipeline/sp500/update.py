@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import dataset_dir, load_published, write_json, write_meta  # noqa: E402
 
 NAME = 'sp500'
-MEMBERS_URL = 'https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv'
+MEMBERS_URL = 'https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components.csv'
 START = '2000-01-01'                 # 第一次換股：1999 年最後一個交易日
 STRATS = ['s1', 's2', 's3', 's4', 'ew']
 CACHE = Path(os.path.expanduser('~/.cache/little-trader/tiingo'))
