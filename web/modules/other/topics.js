@@ -10,6 +10,7 @@
    · 台股、美股的聖誕行情(other/topics/xmas)、美股四巫日表現怎樣？(other/topics/witching)：資料集 topics_static 的 xmas.json、witching.json
      (研究資料夾 程式/網頁.py 產生，不每天更新)；上半部是先講結論＋第一張圖與解說(brief_note)，報告裡的圖依 JSON 重畫(XMAS_FIGS、WITCHING_FIGS)
    · 台股、美股的元月效應(other/topics/january)：資料集 topics_static 的 january.json，作法同上(JAN_FIGS)
+   · 1 月最強的族群，之後還會強嗎？(other/topics/jansector)：資料集 topics_static 的 jansector.json，作法同上(JSEC_FIGS)
    · 美股 23 小時交易，對我們有什麼影響？(other/topics/us23h)：給一般投資人看的白話文章，不是研究報告，整篇公開(不分上下半、不用登入)；
      文章是公開的 web/content/topics/us23h.md(fetch 直接讀，不經過資料集)，開頭的 > **一分鐘看懂** 會放到頁面最上方；
      時段對照圖是手繪風靜態圖 assets/img/us23h-hours.svg(scripts/figs/us23h-hours.py 產生)
@@ -451,6 +452,42 @@ window.LTTopics = (() => {
     ['怎麼比較', '1 月和其他 11 個月比；跨年那幾天和其他月份的月底到月初比。'],
     ['期間', '美股 1927 年起、台股大盤 1972 年起、台股個股 2001 年起，到 2025 年；分成 2000 年以前、2001～2012、2013～2025 年三段。']], janBig, JAN_FIGS);
 
+  /* ---------- 1 月最強的族群，之後還會強嗎？(other/topics/jansector) ----------
+     資料集 topics_static 的 jansector.json(研究資料夾 元月最強族群/程式/網頁.py 產生，repo 裡已算好，不每天更新)：
+       share(1 月最強的族群，1 月底起到各月底還贏大盤的年份比例；a = 18 類、b = 25 類)、prev(前一年最強的族群，年初起)、
+       rank(1 月最強的族群全年排第 1、2～3、4～10、11 名以後的年份比例)、year(25 類每年 1 月最強的族群 g，1 月 jan 與 2～12 月 rest 比大盤多賺)、brief_note、report */
+  const JSEC_SS = (D, y0a, y0b) => [ser(`18 類(${y0a}～2025 年)`, D.a, UPC), ser(`25 類(${y0b}～2025 年)`, D.b, USC)];
+  function jsecShare(div, D, label, title, y0a, y0b) {
+    const ss = JSEC_SS(D, y0a, y0b);
+    // 每隔一個月標一次刻度(手機放得下)，提示框寫完整的「x 月底」
+    LTChart.line(div, { x: D.m, xType: 'num', xAll: true, xFmt: (m, tip) => (tip ? `${m} 月底` : (m - D.m[0]) % 2 ? '' : `${m} 月`), height: 250, label, title, series: ss, yMin: 20, yMax: 80,
+      refY: [{ y: 50, label: '一半' }], yFmt: pct0, tipFmt: (s, v) => pct0(v) });
+    withLegend(div, ss);
+  }
+  const jsecBig = (div, B) => jsecShare(div, B.share, '1 月最強的族群，從 1 月底買進到各月底還贏大盤的年份比例', '還贏大盤的年份比例', 1995, 2008);
+  const JSEC_FIGS = {
+    '每一年.png': (div, B) => {
+      const Y = B.year, ss = [ser('1 月', Y.jan, DIM), ser('2～12 月', Y.rest, UPC)];
+      LTChart.bars(div, { x: Y.y, xFmt: y => String(y), xAll: true, height: 260, label: '25 類每年 1 月最強的族群，1 月和 2～12 月各比大盤多賺多少',
+        title: '比大盤多賺(1 月最強的族群)', yMax: room([...Y.jan, ...Y.rest], 0.15), yFmt: v => v.toFixed(0) + '%', series: ss, refY: [{ y: 0 }],
+        tipFmt: (s, v, i) => `${jpct(v)}(${Y.g[i]})` });
+      withLegend(div, ss);
+    },
+    '全年排名.png': (div, B) => {
+      const ss = JSEC_SS(B.rank, 1995, 2008);
+      LTChart.bars(div, { x: ['第 1 名', '第 2～3 名', '第 4～10 名', '第 11 名以後'], xFmt: v => v, xAll: true, height: 230,
+        label: '1 月最強的族群，全年漲幅排第幾(占所有年份的比例)', title: '占所有年份的比例', yMin: 0, yMax: 50, yFmt: pct0, series: ss,
+        tipFmt: (s, v) => pct0(v) });
+      withLegend(div, ss);
+    },
+    '去年最強.png': (div, B) => jsecShare(div, B.prev, '前一年最強的族群，隔年從年初買進到各月底還贏大盤的年份比例', '還贏大盤的年份比例', 1996, 2009),
+  };
+  const jansector = (el, ctx) => staticTopic(el, ctx, 'jansector', [
+    ['研究問題', '1 月漲最多的族群，之後還會贏大盤多久？會不會是全年最強？前一年最強的族群，隔年還會強嗎？'],
+    ['怎麼看', '上市類股指數每個月和大盤比，看 1 月最強的族群之後各月還贏大盤的年份比例、全年排第幾。'],
+    ['怎麼比較', '和同一年的其他族群、隨便挑一個族群比；檢定做完多重比較校正。'],
+    ['期間', '分 18 類 1995～2025 年、分 25 類(電子拆成 8 類) 2008～2025 年；今年算到 2026/12/30。']], jsecBig, JSEC_FIGS);
+
   // 白話文章(整篇公開)：讀 content/topics/<話題>.md，拿掉第一行標題(頁首已有)；圖片直接寫網站上的路徑(例如 assets/img/xxx.svg)
   async function article(key, el, ctx) {
     el.innerHTML = `<div class="panel"><div class="page-loading"><span class="spinner"></span>載入中…</div></div>`;
@@ -470,6 +507,10 @@ window.LTTopics = (() => {
   // 近期話題：依發布時間排序(新的在前)，date 是上架日期
   // soon: '修改中'：只列出標題，點不進去，首頁不列；repo 與資料分支都是公開的，報告內容定稿前不要放進來
   const TOPICS = [
+    { key: 'jansector', name: '1 月最強的族群，之後還會強嗎？', date: '2026-12-30',
+      desc: '1 月漲最多的族群，之後還會贏大盤多久？會不會是全年最強？前一年最強的族群，隔年還會強嗎？',
+      summary: '1 月最強的族群通常只再強 1 個月，之後和大盤差不多，也很少是全年最強；前一年最強的族群隔年也沒有延續。',
+      run: (el, ctx) => jansector(el, ctx) },
     { key: 'january', name: '台股、美股的元月效應', date: '2026-12-22',
       desc: '1 月股票是不是特別會漲？小型股和去年跌最多的股票，1 月是不是特別強？台股和美股一樣嗎？',
       summary: '美股小型股 1 月比大型股強，但越來越小，現在只剩跨年那幾天；台股看不出元月效應。',
@@ -504,5 +545,5 @@ window.LTTopics = (() => {
     groups: [{ name: '', items: [...TOPICS].sort((a, b) => b.date.localeCompare(a.date))
       .map(x => ({ ...x, tags: `${x.date.replaceAll('-', '/')} 發布` })) }],
   });
-  return { nsf10, whosold, fcn, xmas, witching, january };
+  return { nsf10, whosold, fcn, xmas, witching, january, jansector };
 })();

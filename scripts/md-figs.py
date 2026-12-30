@@ -51,6 +51,7 @@ REPORTS = {
     'pipeline/topics_static/reports/xmas.md': 'other/topics/xmas',
     'pipeline/topics_static/reports/witching.md': 'other/topics/witching',
     'pipeline/topics_static/reports/january.md': 'other/topics/january',
+    'pipeline/topics_static/reports/jansector.md': 'other/topics/jansector',
 }
 LOCKED = {'stock/tw-strategy/disp': 'disp'}      # 完整報告要密碼的研究：網址 → RESEARCH_PASSWORDS 的鍵
 PW_KEY = 'lt.twPw.'                                  # 網頁存密碼的 sessionStorage 鍵(tw-strategy.js 的 PW_KEY)
