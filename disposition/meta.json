@@ -1,0 +1,15 @@
+{
+  "dataset": "disposition",
+  "updated_at": "2027-01-01 14:59",
+  "version": "202701011459",
+  "timezone": "Asia/Taipei",
+  "source": {
+    "name": "PostgreSQL",
+    "url": ""
+  },
+  "schedule": "週一~五 23:45、週二~六 12:15(本機排程)",
+  "files": [
+    "events.json"
+  ],
+  "events": 424
+}
